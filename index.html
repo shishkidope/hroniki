@@ -121,7 +121,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <label id="e_plw">Плейлист YouTube<input id="e_pl"></label>
 <label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label>
 <div class="lb">Обложка<div class="cvr"><input id="e_cv" placeholder="Вставь ссылку на картинку или выбери файл"><button type="button" class="chip" id="e_fb">Файл</button></div><input type="file" id="e_f" accept="image/*" hidden></div>
-<div class="btns" id="b_edit"><button class="chip pri" id="e_s">Сохранить</button><button class="chip" id="e_u">Сохранить и поднять наверх</button><button class="chip" id="e_c">Отмена</button><button class="chip del" id="e_x">Удалить</button></div>
+<div class="btns" id="b_edit"><button class="chip pri" id="e_s">Сохранить</button><button class="chip" id="e_u">Сохранить и поднять наверх</button><button class="chip" id="e_tgb">Отправить в Telegram</button><button class="chip" id="e_c">Отмена</button><button class="chip del" id="e_x">Удалить</button></div>
 <div class="btns" id="b_new"><button class="chip pri" id="n_s">Добавить</button><button class="chip" id="n_c">Отмена</button></div>
 <p class="hint">Правки сохраняются в GitHub, виджет обновится примерно через минуту.</p>
 </div></div>
@@ -212,7 +212,7 @@ function openDlg(x){editing=x;var isNew=!x;
 el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":x.ev;el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
 el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
-el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";
+el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
 var upd=function(){el("e_plw").style.display=(isNew?el("e_k").value:x.k)=="games"?"":"none"};upd();el("e_k").onchange=upd;
 el("ov").hidden=false;el("e_t").focus()}
 function readFields(x){x.t=el("e_t").value;x.ev=clean(el("e_ev").innerHTML);x.n=clean(el("e_n").innerHTML);x.ds=getDs();sync(x);var v=el("e_r").value;x.drop=v=="d";x.r=(v==""||v=="d")?null:+v;if(x.k=="games")x.pl=el("e_pl").value;var xv=el("e_xid").value.trim();if(!xv)delete x.xid;else if(xv=="-")x.xid="-";else{var mm=xv.match(/(?:app|film|series)\/(\d+)/)||xv.match(/^(\d+)$/);if(mm)x.xid=+mm[1]}var cv=el("e_cv").value.trim();if(dlgCover)x.i=dlgCover;else if(!cv)delete x.i;else if(cv!="(загруженный файл)")x.i=cv;}
@@ -222,18 +222,20 @@ el("e_c").onclick=el("n_c").onclick=closeDlg;
 var dn=null;el("ov").addEventListener("mousedown",function(e){dn=e.target});el("ov").addEventListener("touchstart",function(e){dn=e.target},{passive:true});el("ov").addEventListener("click",function(e){if(e.target==el("ov")&&dn==el("ov"))closeDlg();dn=null});
 el("e_s").onclick=function(){if(!editing)return;readFields(editing);closeDlg();render();persist()};
 el("e_u").onclick=function(){if(!editing)return;readFields(editing);if(editing.ds.indexOf(today())<0){editing.ds.push(today());sync(editing)}editing.ts=nextTs();closeDlg();render();persist()};
+el("e_tgb").onclick=function(){if(!editing)return;readFields(editing);editing.tg=Date.now();tgPend=true;closeDlg();render();persist()};
+
 el("n_s").onclick=function(){var x={id:++ID,k:el("e_k").value,c:PAL[Math.floor(Math.random()*PAL.length)]};x.ts=nextTs();readFields(x);if(!x.ds.length){x.ds=[today()];sync(x)}if(!x.t.trim()){el("e_t").focus();return}DATA[x.k].push(x);closeDlg();render();persist()};
 el("e_x").onclick=function(){if(!delArm){delArm=true;this.textContent="Точно удалить?";return}var x=editing;DATA[x.k]=DATA[x.k].filter(function(y){return y!==x});closeDlg();render();persist()};
 document.addEventListener("keydown",function(e){if(e.key=="Escape")closeDlg()});
 /* доступ и сохранение в GitHub */
 var REPO="shishkidope/hroniki",TOKEN="";try{TOKEN=localStorage.getItem("hr_token")||""}catch(e){}
-var admin=!!TOKEN,busy=false,again=false,tt=0,taps=0;
+var admin=!!TOKEN,busy=false,again=false,tt=0,taps=0,tgPend=false;
 el("add").hidden=!admin;
 function toast(m,ms){var t=el("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);if(ms)toast.h=setTimeout(function(){t.hidden=true},ms)}
 function nextTs(){var m=0;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(x){if(x.ts>m)m=x.ts})});return m+1}
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 function gh(method,path,body){return fetch("https://api.github.com/repos/"+REPO+"/"+path,{method:method,headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json"},body:body?JSON.stringify(body):undefined,cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(r.status==401?"токен не подошёл, войди заново":(j.message||r.status));return j})})}
-function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
+function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.tg)e.tg=x.tg;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
 async function persist(){
 if(!admin||!real){if(admin)toast("Данные не загрузились, сохранение отключено",6000);return}
 if(busy){again=true;return}busy=true;toast("Сохраняю…");
@@ -241,7 +243,7 @@ try{
 for(var k of ["games","movies","anime"])for(var x of DATA[k])if(x.i&&x.i.indexOf("data:")==0){var p="covers/u"+Date.now()+"_"+x.id+".jpg";await gh("PUT","contents/"+p,{message:"Обложка",content:x.i.split(",")[1],branch:"main"});x.i=p}
 var cur=await gh("GET","contents/data.json?ref=main");
 await gh("PUT","contents/data.json",{message:"Правка с сайта",content:b64(snap()),sha:cur.sha,branch:"main"});
-toast("Сохранено ✓",2500)
+toast("Сохранено ✓"+(tgPend?" Пост в Telegram уйдёт через 1–2 минуты":""),tgPend?5000:2500);tgPend=false
 }catch(e){toast("Не сохранилось: "+e.message,9000)}
 busy=false;if(again){again=false;persist()}}
 function login(){
