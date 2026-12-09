@@ -71,3 +71,4 @@
 - **Crusader Kings 2** → [Crusader Kings II](https://store.steampowered.com/app/203770/) · [Expansion - Crusader Kings II: Charlemagne](https://store.steampowered.com/app/292982/) · [Expansion - Crusader Kings II: Conclave](https://store.steampowered.com/app/394320/)
 - **Warsaw** → [Trouble in Warsaw](https://store.steampowered.com/app/3348240/) · [1953: NATO vs Warsaw Pact](https://store.steampowered.com/app/325470/) · [SimRail - The Railway Simulator: Łódź - Warsaw](https://store.steampowered.com/app/3583200/)
 - **CS:GO** → [CS:GO Player Profiles](https://store.steampowered.com/app/413850/)
+- **Max Payne** → [Max Payne 3](https://store.steampowered.com/app/204100/) · [Max Payne 2: The Fall of Max Payne](https://store.steampowered.com/app/12150/)
