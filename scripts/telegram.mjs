@@ -20,11 +20,11 @@ state.sent = state.sent || {};
 
 const data = JSON.parse(fs.readFileSync(DATA, "utf8"));
 const recs = [];
-(function walk(n) {
-  if (Array.isArray(n)) n.forEach(walk);
+(function walk(n, sec) {
+  if (Array.isArray(n)) n.forEach((v) => walk(v, sec));
   else if (n && typeof n === "object") {
-    if (typeof n.t === "string") recs.push(n);
-    else Object.values(n).forEach(walk);
+    if (typeof n.t === "string") { n._k = sec; recs.push(n); }
+    else for (const [k, v] of Object.entries(n)) walk(v, k);
   }
 })(data);
 const queue = recs.filter((x) => x.tg && !state.sent[String(x.tg)]).sort((a, b) => (a.ts || 0) - (b.ts || 0));
