@@ -43,9 +43,17 @@ function slices() {
 const DOMC = `function domc(im){try{var c=document.createElement("canvas");c.width=c.height=32;var g=c.getContext("2d");g.drawImage(im,0,0,32,32);var d=g.getImageData(0,0,32,32).data,B=[],i,k;for(i=0;i<12;i++)B.push([0,0,0,0]);for(i=0;i<d.length;i+=4){if(d[i+3]<128)continue;var r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),h=0;if(mx!=mn)h=mx==r?((gg-b)/(mx-mn)+6)%6:mx==gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;var w=(mx?(mx-mn)/mx:0)*mx/255+.02;k=Math.floor(h*2)%12;B[k][0]+=r*w;B[k][1]+=gg*w;B[k][2]+=b*w;B[k][3]+=w}var best=B[0];B.forEach(function(a){if(a[3]>best[3])best=a});if(!best[3])return null;return"rgb("+Math.round(best[0]/best[3])+","+Math.round(best[1]/best[3])+","+Math.round(best[2]/best[3])+")"}catch(e){return null}}`;
 
 const MIME = { webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif" };
-function coverSrc(i) {
+async function coverSrc(i) {
   if (!i) return "";
-  if (/^https?:\/\//i.test(i) || i.startsWith("data:")) return i;
+  if (/^https?:\/\//i.test(i)) {
+    try {
+      const r = await fetch(i, { headers: { "user-agent": "Mozilla/5.0 (compatible; hroniki)" }, signal: AbortSignal.timeout(20000) });
+      const ct = (r.headers.get("content-type") || "").split(";")[0];
+      if (r.ok && ct.startsWith("image/")) return `data:${ct};base64,` + Buffer.from(await r.arrayBuffer()).toString("base64");
+    } catch {}
+    return i; // не скачалось: пусть попробует браузер (цвет корешка тогда запасной)
+  }
+  if (i.startsWith("data:")) return i;
   if (!fs.existsSync(i)) return "";
   const ext = path.extname(i).slice(1).toLowerCase();
   return `data:${MIME[ext] || "image/jpeg"};base64,` + fs.readFileSync(i).toString("base64");
@@ -58,7 +66,7 @@ export async function openRenderer() {
   return {
     // rec: запись из data.json; bg: цвет фона; out: путь к mp4
     async render(rec, bg, out) {
-      const src = coverSrc(rec.i);
+      const src = await coverSrc(rec.i);
       const c = rec.c && rec.c.length > 1 ? rec.c : ["#3a6a4a", "#10241a"];
       const st = true; // стилбокс, как на сайте
       const img = src ? `<img src="${attr(src)}" alt="">` : "";

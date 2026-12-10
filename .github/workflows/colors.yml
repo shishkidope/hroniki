@@ -1,0 +1,44 @@
+name: colors
+
+on:
+  push:
+    paths:
+      - data.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: colors
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Нужно ли считать?
+        id: chk
+        run: echo "n=$(node scripts/colors.mjs --count)" >> "$GITHUB_OUTPUT"
+      - name: Посчитать цвета обложек по ссылкам
+        if: steps.chk.outputs.n != '0'
+        run: |
+          npm i --no-save --no-audit --no-fund sharp
+          node scripts/colors.mjs
+      - name: Сохранить colors.json
+        if: steps.chk.outputs.n != '0'
+        run: |
+          git config user.name "colors-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add colors.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Цвета обложек по ссылкам"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
