@@ -26,7 +26,7 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:var(--b
 .sp,.rt{top:0;height:100%;width:var(--d);left:calc(50% - var(--d)/2)}
 .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 30%,rgba(0,0,0,.28)),linear-gradient(90deg,#8a909b,#e4e7ec 40%,#a3a9b4 62%,#6b7079);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2));background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 30%,rgba(0,0,0,.28)),linear-gradient(90deg,#6b7079,#a3a9b4 38%,#e4e7ec 60%,#8a909b);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.st{--r:calc(var(--w)*.033);--sc:var(--c1)}
+.st{--r:calc(var(--w)*.02);--sc:var(--c1)}
 .st .fr,.st .bk,.st .sl{border-radius:var(--r)}
 .st .fr{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 8px rgba(255,255,255,.08)}
 .st .bk{background:var(--c2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
