@@ -77,6 +77,8 @@ a.ch span{padding:5px 7px;font-weight:700;font-variant-numeric:tabular-nums;colo
 .st .sp,.st .rt{top:0;height:100%;border-radius:0;box-shadow:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 42%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 88%,#000)}
 .st .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
 .st .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.c3{position:absolute;left:-10%;top:-10%;width:120%;height:120%;pointer-events:none}
+.cv.d3 .b{display:none}
 #up{position:fixed;right:16px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--on-accent);font-size:22px;line-height:1;cursor:pointer;z-index:15}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.crow input[type=color]{width:54px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.dl h3{margin:0;font-size:16px}.col{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;min-width:0}.dl.cfg{max-width:min(920px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}@media (max-width:800px){.dl.cfg{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:700px){html{zoom:1.25}.dl{max-height:calc(92vh/1.25)}}
@@ -99,6 +101,7 @@ a.ch span{padding:5px 7px;font-weight:700;font-variant-numeric:tabular-nums;colo
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}.dr,.cvr{display:flex;gap:6px}.dr input,.cvr input{flex:1;min-width:0}.dr button{flex:none;width:38px;padding:0}.cvr button{flex:none}
 @media (max-width:480px){.card{grid-template-columns:96px minmax(0,1fr);gap:12px}.cv{--w:96px;--d:9px}}
 </style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/environments/RoomEnvironment.js":"./vendor/RoomEnvironment.js"}}</script>
 </head>
 <body>
 <div class="wrap">
@@ -292,5 +295,6 @@ addEventListener("scroll",function(){el("up").hidden=scrollY<500},{passive:true}
 function pub(){return fetch("data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 (admin?fetch("https://api.github.com/repos/"+REPO+"/contents/data.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(pub):pub()).then(function(d){init(d,true)}).catch(function(){init(DEMO,false)});
 </script>
+<script type="module" src="site3d.js"></script>
 </body>
 </html>
