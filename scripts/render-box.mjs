@@ -30,7 +30,10 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:var(--b
 .st .fr,.st .bk{border-radius:var(--r)}
 .st .fr{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 8px rgba(255,255,255,.08)}
 .st .bk{background:var(--c2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.st .sp,.st .rt{top:0;height:100%;border-radius:calc(var(--r)*.8);box-shadow:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 42%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 88%,#000)}
+.st .b::before,.st .b::after{content:"";position:absolute;inset:0;backface-visibility:hidden;background:color-mix(in srgb,var(--sc) 80%,#000)}
+.st .b::before{transform:translateZ(calc(var(--d)/2 - .4px))}
+.st .b::after{transform:rotateY(180deg) translateZ(calc(var(--d)/2 - .4px))}
+.st .sp,.st .rt{top:0;height:100%;border-radius:0;box-shadow:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 42%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 88%,#000)}
 .st .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
 .st .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
 `;
