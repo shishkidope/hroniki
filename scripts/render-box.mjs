@@ -30,6 +30,9 @@ html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:var(--b
 .st .fr,.st .bk,.st .sl{border-radius:var(--r)}
 .st .fr{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 8px rgba(255,255,255,.08)}
 .st .bk{background:var(--c2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.st .sp,.st .rt{top:calc(var(--r)*.5);height:calc(100% - var(--r));background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 85%,#000);box-shadow:none}
+.st .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2 - .5px))}
+.st .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2 - .5px))}
 .st .sl{inset:0;backface-visibility:visible;transform:translateZ(calc(var(--d)*var(--z)));background:var(--sc);background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) calc(var(--m)*100%),#000)}
 `;
 
@@ -74,7 +77,7 @@ export async function openRenderer() {
         `<!doctype html><meta charset="utf-8"><style>${CSS}</style>` +
           `<body style="--bg:${bg}"><div class="sh"></div>` +
           `<div class="cv${st ? " st" : ""}" style="--c1:${c[0]};--c2:${c[1]}"><div class="box"><div class="b" id="b">` +
-          `${st ? slices() : ""}<div class="f fr${src ? " im" : ""}">${img}</div>${st ? "" : '<div class="f sp"></div>'}<div class="f bk">${img}</div>${st ? "" : '<div class="f rt"></div>'}` +
+          `${st ? slices() : ""}<div class="f fr${src ? " im" : ""}">${img}</div><div class="f sp"></div><div class="f bk">${img}</div><div class="f rt"></div>` +
           `</div></div></div>` +
           `<script>function set(a){var b=document.getElementById("b");b.style.transform="rotateY("+a+"deg)";b.style.setProperty("--sx",(50-Math.sin((a-24)*Math.PI/180)*60)+"%")}set(24)</script>`
       );
