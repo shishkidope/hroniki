@@ -68,13 +68,12 @@ a.ch i svg{width:15px;height:15px;display:block}
 a.ch span{padding:5px 7px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--cc)}
 .bk{overflow:hidden;border-radius:4px 2px 2px 4px}.bk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 48%,rgba(255,255,255,.1) 54%,transparent 64%);background-size:300% 100%;background-position:calc(100% - var(--sx,62%)) 0;transition:background-position .6s cubic-bezier(.2,.8,.2,1)}.b.drag .bk::after{transition:none}.bk img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:brightness(.9)}
 .st{--r:calc(var(--w)*.02);--sc:var(--c1)}
-.st .fr,.st .bk,.st .sl{border-radius:var(--r)}
+.st .fr,.st .bk{border-radius:var(--r)}
 .st .fr{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 8px rgba(255,255,255,.08)}
 .st .bk{background:var(--c2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
-.st .sl{inset:0;backface-visibility:visible;transform:translateZ(calc(var(--d)*var(--z)));background:var(--sc);background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) calc(var(--m)*100%),#000)}
-.st .sp,.st .rt{top:calc(var(--r)*.5);height:calc(100% - var(--r));background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 85%,#000);box-shadow:none}
-.st .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2 - .5px))}
-.st .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2 - .5px))}
+.st .sp,.st .rt{top:0;height:100%;border-radius:calc(var(--r)*.8);box-shadow:none;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.16) 42%,rgba(0,0,0,.24)),linear-gradient(180deg,rgba(255,255,255,.22),transparent 28%,rgba(0,0,0,.3)),color-mix(in srgb,var(--sc) 88%,#000)}
+.st .sp{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+.st .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
 #up{position:fixed;right:16px;bottom:20px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--accent);color:var(--on-accent);font-size:22px;line-height:1;cursor:pointer;z-index:15}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.crow input[type=color]{width:54px;height:32px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg)}.dl h3{margin:0;font-size:16px}.col{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;min-width:0}.dl.cfg{max-width:min(920px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}@media (max-width:800px){.dl.cfg{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:700px){html{zoom:1.25}.dl{max-height:calc(92vh/1.25)}}
@@ -170,8 +169,8 @@ return'<div class="ext"><a class="ch" href="'+u+'" target="_blank" rel="noopener
 function card(x){
 var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
 var F=fmt;var d=x.ds.map(F).join('<br>');
-var st=true,sl="";if(st)for(var q=0;q<8;q++)sl+='<div class="f sl" style="--z:'+(q/7-.5).toFixed(3)+';--m:'+((.55+.6*Math.sin(Math.PI*(q+.5)/8))*.95/1.1).toFixed(3)+'"></div>';
-var box='<div class="cv'+(st?' st':'')+'" style="--c1:'+x.c[0]+';--c2:'+x.c[1]+(st&&x.i&&CL[x.i]?';--sc:'+CL[x.i]:'')+'"><div class="box"><div class="b">'+sl+'<div class="f fr'+(x.i?' im':'')+'">'+(x.i?'<img loading="lazy" src="'+x.i.replace(/"/g,"%22")+'" alt="">':'')+'</div><div class="f sp"></div><div class="f bk">'+(x.i?'<img loading="lazy" src="'+x.i.replace(/"/g,"%22")+'" alt="">':'')+'</div><div class="f rt"></div></div></div></div>';
+var st=true;
+var box='<div class="cv'+(st?' st':'')+'" style="--c1:'+x.c[0]+';--c2:'+x.c[1]+(st&&x.i&&CL[x.i]?';--sc:'+CL[x.i]:'')+'"><div class="box"><div class="b"><div class="f fr'+(x.i?' im':'')+'">'+(x.i?'<img loading="lazy" src="'+x.i.replace(/"/g,"%22")+'" alt="">':'')+'</div><div class="f sp"></div><div class="f bk">'+(x.i?'<img loading="lazy" src="'+x.i.replace(/"/g,"%22")+'" alt="">':'')+'</div><div class="f rt"></div></div></div></div>';
 return '<article class="card">'+(admin?'<button class="edit" data-id="'+x.id+'" aria-label="Редактировать">\u270e</button>':'')+'<div class="cl">'+box+(x.k=="games"&&x.pl?'<a href="'+x.pl+'" target="_blank" rel="noopener">Плейлист</a>':'')+'</div><div><div class="top"><div><div class="date">'+d+'</div><div class="title">'+x.t+'</div></div><div class="rs">'+chip(x)+rate+'</div></div>'+((x.ev||x.n)?'<div class="row">'+'<div class="event">'+fc(x.ev||'',dk())+'</div>'+(x.n?'<div class="note">'+fc(x.n,dk())+'</div>':'')+'</div>':'')+'</div></article>'}
 function render(){
 var nav=el("nav");var nb=function(t){return '<button role="tab" aria-selected="'+(t[0]==tab)+'" data-t="'+t[0]+'">'+t[1]+'</button>'};nav.innerHTML='<div class="n1">'+nb(TABS[0])+'</div><div class="n2">'+TABS.slice(1).map(nb).join("")+'</div>';
