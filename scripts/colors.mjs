@@ -5,13 +5,15 @@ import fs from "node:fs";
 
 const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
 let colors = {};
+let mapped = {};
+try { mapped = JSON.parse(fs.readFileSync("covers-map.json", "utf8")); } catch {}
 try { colors = JSON.parse(fs.readFileSync("colors.json", "utf8")); } catch {}
 
 const urls = new Set();
 (function walk(n) {
   if (Array.isArray(n)) n.forEach(walk);
   else if (n && typeof n === "object") {
-    if (typeof n.t === "string") { if (/^https?:\/\//i.test(n.i || "")) urls.add(n.i.trim()); }
+    if (typeof n.t === "string") { if (/^https?:\/\//i.test(n.i || "") && !mapped[n.i.trim()]) urls.add(n.i.trim()); }
     else Object.values(n).forEach(walk);
   }
 })(data);

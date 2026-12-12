@@ -11,6 +11,8 @@ export const W = 480, H = 640;
 const N = 72, FPS = 18; // 72 кадра при 18 к/с = 4 секунды, полный оборот
 const ROOT = process.cwd();
 const BOX_H = 390;      // высота коробки в кадре, px (ширина = 260)
+let CMAP = {};
+try { CMAP = JSON.parse(fs.readFileSync(path.join(ROOT, "covers-map.json"), "utf8")); } catch {}
 const MIME = { webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", js: "text/javascript", mjs: "text/javascript", html: "text/html" };
 
 const PAGE = (bg) => `<!doctype html><meta charset="utf-8">
@@ -77,7 +79,7 @@ export async function openRenderer() {
         await page.goto(`http://127.0.0.1:${srv.address().port}/__render.html`);
         await page.waitForFunction("window.ready === true", null, { timeout: 30000 });
         const c = rec.c && rec.c.length > 1 ? rec.c : ["#3a6a4a", "#10241a"];
-        const src = await coverSrc(rec.i);
+        const src = await coverSrc((rec.i && CMAP[rec.i.trim()]) || rec.i);
         await page.evaluate(([s, b, g]) => window.setup(s, b, g), [src, c[1], c]);
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), "box-"));
         for (let k = 0; k < N; k++) {
