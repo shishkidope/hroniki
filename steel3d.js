@@ -81,7 +81,9 @@ export function createStudio(opts = {}) {
       if (img) {
         sideColor = dominant(img);
         g.fillStyle = bg; g.fillRect(0, 0, 512, 768);
-        const s = Math.min(512 / img.width, 768 / img.height), w = img.width * s, h = img.height * s;
+        // настоящие размеры файла: img.width у элемента на странице растянут стилями до пропорций коробки
+        const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+        const s = Math.min(512 / iw, 768 / ih), w = iw * s, h = ih * s;
         g.drawImage(img, (512 - w) / 2, (768 - h) / 2, w, h);
       } else {
         const gr = g.createLinearGradient(0, 0, 512, 768); gr.addColorStop(0, grad[0]); gr.addColorStop(1, grad[1]);
