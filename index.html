@@ -211,6 +211,8 @@ var drag=null,feed=el("feed");
 feed.addEventListener("pointerdown",function(e){var bx=e.target.closest(".box");if(!bx)return;bx.setPointerCapture(e.pointerId);drag={b:bx.firstChild,x:e.clientX,a:parseFloat(bx.firstChild.style.getPropertyValue("--ry"))||24,r:null};drag.b.classList.add("drag")});
 feed.addEventListener("pointermove",function(e){if(!drag)return;var r=drag.a+(e.clientX-drag.x)*.8;drag.r=r;drag.b.style.setProperty("--ry",r+"deg");drag.b.style.setProperty("--sx",(50-Math.sin((r-24)*Math.PI/180)*60)+"%")});
 function endDrag(){if(!drag)return;var r0=drag.r==null?drag.a:drag.r;drag.b.classList.remove("drag");drag.b.style.setProperty("--ry",(24+360*Math.round((r0-24)/360))+"deg");drag.b.style.removeProperty("--sx");drag=null}
+/* iPhone: касание на боксе не должно доходить до жестов закрытия во встроенных браузерах */
+["touchstart","touchmove"].forEach(function(t){feed.addEventListener(t,function(e){if(e.cancelable&&e.target.closest(".box"))e.preventDefault()},{passive:false})});
 feed.addEventListener("pointerup",endDrag);feed.addEventListener("pointercancel",endDrag);
 var DOMC={},CL={},CM={};Promise.all(["colors.json","covers-map.json"].map(function(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).catch(function(){return{}})})).then(function(a){CL=a[0]||{};CM=a[1]||{};render()});
 
