@@ -8,10 +8,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="favicon-192.png">
 <style>
-:root{--bg:#0b0e14;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--on-accent:#12101c;--good:#4ade80;--ok:#fbbf24;--bad:#ff6b6b;--event:#4ade80;color-scheme:dark;
+:root{--bg:#0b0e14;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--on-accent:#12101c;--good:#4ade80;--ok:#fbbf24;--bad:#ff6b6b;--gold:#ffc83d;--event:#4ade80;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f3f8;--card:#fff;--text:#171b26;--muted:#5d6780;--line:#d9deea;--accent:#6d4cf0;--on-accent:#fff;--good:#1f9d55;--ok:#b7791f;--bad:#d64545;--event:#1f9d55;color-scheme:light}}
-:root[data-theme="light"]{--bg:#f1f3f8;--card:#fff;--text:#171b26;--muted:#5d6780;--line:#d9deea;--accent:#6d4cf0;--on-accent:#fff;--good:#1f9d55;--ok:#b7791f;--bad:#d64545;--event:#1f9d55;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f3f8;--card:#fff;--text:#171b26;--muted:#5d6780;--line:#d9deea;--accent:#6d4cf0;--on-accent:#fff;--good:#1f9d55;--ok:#b7791f;--bad:#d64545;--gold:#c99400;--event:#1f9d55;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f1f3f8;--card:#fff;--text:#171b26;--muted:#5d6780;--line:#d9deea;--accent:#6d4cf0;--on-accent:#fff;--good:#1f9d55;--ok:#b7791f;--bad:#d64545;--gold:#c99400;--event:#1f9d55;color-scheme:light}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-y:scroll;overflow-x:hidden;max-width:100%;scrollbar-gutter:stable}
 *{box-sizing:border-box}
 body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--text);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -100,6 +100,15 @@ a.ch span{padding:5px 7px;font-weight:700;font-variant-numeric:tabular-nums;colo
 .hint{font-size:12px;color:var(--muted);margin:0}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}.dr,.cvr{display:flex;gap:6px}.dr input,.cvr input{flex:1;min-width:0}.dr button{flex:none;width:38px;padding:0}.cvr button{flex:none}
 @media (max-width:480px){.card{grid-template-columns:96px minmax(0,1fr);gap:12px}.cv{--w:96px;--d:9px}}
+#st_num{font-size:54px;font-weight:800;line-height:1.05;min-height:57px;text-align:center}
+#st_word{font-size:18px;font-weight:700;min-height:26px;text-align:center}
+#stars{display:flex;align-items:center;justify-content:center;--c:var(--text)}
+#stars button{flex:1 1 0;min-width:0;max-width:38px;aspect-ratio:1;padding:2px;border:0;background:none;cursor:pointer;color:var(--muted);opacity:.5;border-radius:6px}
+#stars svg{width:100%;height:100%;fill:currentColor;display:block}
+#stars .on{color:var(--c);opacity:1}
+#stars .x{margin-right:4px}
+#stars .z{font:inherit;font-size:22px;font-weight:800;padding:0;margin-right:4px}
+#stars .x:hover,#stars .x.on{color:var(--bad);opacity:1}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/environments/RoomEnvironment.js":"./vendor/RoomEnvironment.js"}}</script>
 </head>
@@ -130,7 +139,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 </div>
 <p class="hint">Выдели текст в подписи или комментарии и нажми кнопку или цвет.</p>
 <div class="lb">Даты на стриме<div id="e_ds" style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px"></div><button type="button" class="chip" id="e_da">+ Ещё дата</button></div>
-<label>Оценка<select id="e_r"></select></label>
+<div class="lb">Оценка<input type="hidden" id="e_r"><div id="st_num" aria-live="polite"></div><div id="st_word"></div><div id="stars" role="group" aria-label="Оценка"></div></div>
 <label id="e_plw">Плейлист YouTube<input id="e_pl"></label>
 <label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label>
 <div class="lb">Обложка<div class="cvr"><input id="e_cv" placeholder="Вставь ссылку на картинку или выбери файл"><button type="button" class="chip" id="e_fb">Файл</button></div><input type="file" id="e_f" accept="image/*" hidden></div>
@@ -173,7 +182,7 @@ if(x.k=="games"){e=RT.steam[x.t];if(!e||!e.id||e.pct==null)return"";u="https://s
 else{e=RT.kp[x.t];if(!e||!e.id||!e.r)return"";u="https://www.kinopoisk.ru/film/"+e.id+"/";v=e.r.toFixed(1);c=e.r>=7?"good":e.r>=5?"ok":"bad";t="Кинопоиск";l="kp"}
 return'<div class="ext"><a class="ch" href="'+u+'" target="_blank" rel="noopener" title="'+t+'"><i>'+LG[l]+'</i><span style="--cc:var(--'+c+')">'+v+'</span></a></div>'}
 function card(x){
-var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
+var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r==10?'gold':x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
 var F=fmt;var d=x.ds.map(F).join('<br>');
 var st=true,ci=x.i&&CM[x.i]?CM[x.i]:x.i,oe=ci!=x.i?' onerror="this.onerror=null;this.src=this.dataset.o" data-o="'+x.i.replace(/"/g,"%22")+'"':"";
 var box='<div class="cv'+(st?' st':'')+'" style="--c1:'+x.c[0]+';--c2:'+x.c[1]+(st&&x.i&&CL[x.i]?';--sc:'+CL[x.i]:'')+'"><div class="box"><div class="b"><div class="f fr'+(x.i?' im':'')+'">'+(x.i?'<img loading="lazy" src="'+ci.replace(/"/g,"%22")+'"'+oe+' alt="">':'')+'</div><div class="f sp"></div><div class="f bk">'+(x.i?'<img loading="lazy" src="'+ci.replace(/"/g,"%22")+'"'+oe+' alt="">':'')+'</div><div class="f rt"></div></div></div></div>';
@@ -208,7 +217,20 @@ var DOMC={},CL={},CM={};Promise.all(["colors.json","covers-map.json"].map(functi
 function domc(im){try{var c=document.createElement("canvas");c.width=c.height=32;var g=c.getContext("2d");g.drawImage(im,0,0,32,32);var d=g.getImageData(0,0,32,32).data,B=[],i,k;for(i=0;i<12;i++)B.push([0,0,0,0]);for(i=0;i<d.length;i+=4){if(d[i+3]<128)continue;var r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),h=0;if(mx!=mn)h=mx==r?((gg-b)/(mx-mn)+6)%6:mx==gg?(b-r)/(mx-mn)+2:(r-gg)/(mx-mn)+4;var w=(mx?(mx-mn)/mx:0)*mx/255+.02;k=Math.floor(h*2)%12;B[k][0]+=r*w;B[k][1]+=gg*w;B[k][2]+=b*w;B[k][3]+=w}var best=B[0];B.forEach(function(a){if(a[3]>best[3])best=a});if(!best[3])return null;return"rgb("+Math.round(best[0]/best[3])+","+Math.round(best[1]/best[3])+","+Math.round(best[2]/best[3])+")"}catch(e){return null}}
 feed.addEventListener("load",function(e){var im=e.target;if(!im.closest||im.tagName!="IMG")return;var cv=im.closest(".st");if(!cv||cv.dataset.sc)return;var u=im.currentSrc,c=DOMC[u];if(!c){c=domc(im);if(c)DOMC[u]=c}if(c){cv.style.setProperty("--sc",c);cv.dataset.sc=1}},true);
 /* editor */
-var rs='<option value="">Без оценки</option><option value="d">Дроп</option>';for(var i=10;i>=0;i--)rs+='<option value="'+i+'">'+i+'</option>';el("e_r").innerHTML=rs;
+var SW=["хуже некуда","ужасно","плохо","слабо","средне","выше среднего","хорошо","отлично","великолепно","шедевр"];
+var sh='<button type="button" class="x" data-v="d" aria-label="Дроп" title="Дроп"><svg viewBox="0 0 24 24"><path d="M5 2 12 9l7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7-7-7z"/></svg></button>';
+sh+='<button type="button" class="z" data-v="0" aria-label="0" title="0">0</button>';
+for(var i=1;i<=10;i++)sh+='<button type="button" data-v="'+i+'" aria-label="'+i+', '+SW[i-1]+'"><svg viewBox="0 0 24 24"><path d="M12 1l3.2 7.3 7.9.7-6 5.3 1.8 7.8L12 18l-6.9 4.1 1.8-7.8-6-5.3 7.9-.7z"/></svg></button>';
+el("stars").innerHTML=sh;
+function showR(v){
+var d=v=="d",n=d||v===""?-1:+v,c=v===""?"var(--muted)":d||n<=3?"var(--bad)":n==10?"var(--gold)":n>=7?"var(--good)":"var(--text)";
+el("stars").style.setProperty("--c",c);el("st_num").style.color=el("st_word").style.color=c;
+el("st_num").textContent=d?"✕":v;el("st_word").textContent=v===""?"Без оценки":d?"Дроп":n==0?"Ноль":n>0?SW[n-1].charAt(0).toUpperCase()+SW[n-1].slice(1):"";
+[].forEach.call(el("stars").children,function(b){var k=b.dataset.v;b.classList.toggle("on",k=="d"?d:k=="0"?n==0:+k<=n);b.setAttribute("aria-pressed",String(k===v))})}
+[].forEach.call(el("stars").children,function(b){var v=b.dataset.v;
+b.onpointerenter=function(e){if(e.pointerType=="mouse")showR(v)};
+b.onclick=function(){el("e_r").value=el("e_r").value===v?"":v;showR(el("e_r").value)}});
+el("stars").onpointerleave=function(){showR(el("e_r").value)};
 var rc=["#2f9e55","#d24545","#e6b340","#7a3cff"];try{var sv=JSON.parse(localStorage.getItem("hr_colors")||"null");if(sv&&sv.length)rc=sv}catch(e){}
 function swatches(){el("sw").innerHTML=rc.map(function(c){return '<button type="button" class="sw" data-col="'+c+'" style="background:'+c+'" aria-label="Цвет '+c+'" title="'+c+'"></button>'}).join("")}
 swatches();
@@ -228,7 +250,7 @@ function closeDlg(){el("ov").hidden=true;editing=null;delArm=false;dlgCover=null
 function clean(h){return txt(h).trim()?h.trim():""}
 function openDlg(x){editing=x;var isNew=!x;
 el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":x.ev;el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
-el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
+el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
 el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
 var upd=function(){el("e_plw").style.display=(isNew?el("e_k").value:x.k)=="games"?"":"none"};upd();el("e_k").onchange=upd;

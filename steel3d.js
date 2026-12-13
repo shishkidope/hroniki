@@ -35,6 +35,35 @@ function dominant(img) {
   return new THREE.Color(best[0] / best[3] / 255, best[1] / best[3] / 255, best[2] / best[3] / 255);
 }
 
+// Карта высот для «рельефа» по картинке обложки. Настоящего тиснения программа не знает, поэтому:
+//   "lum"  : выше там, где светлее (крупный рельеф: фигуры и надписи вырастают из фона)
+//   "edge" : выше на контурах и мелких деталях (рельефные буквы и линии)
+function reliefMap(cover, type) {
+  const w = cover.width, h = cover.height;
+  const src = cover.getContext("2d").getImageData(0, 0, w, h).data;
+  const gray = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) gray[i] = (0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2]) / 255;
+  const out = new Float32Array(w * h);
+  if (type === "lum") {
+    out.set(gray);
+  } else {
+    // контуры = исходная яркость минус размытая (простой высокочастотный фильтр через интегральную картинку)
+    const rad = 4, I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += gray[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; } }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - rad), x1 = Math.min(w, x + rad + 1), y0 = Math.max(0, y - rad), y1 = Math.min(h, y + rad + 1);
+      const m = (I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0]) / ((x1 - x0) * (y1 - y0));
+      out[y * w + x] = 0.5 + (gray[y * w + x] - m) * 2.2;
+    }
+  }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"), id = g.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) { const v = Math.max(0, Math.min(255, out[i] * 255)); id.data[i * 4] = id.data[i * 4 + 1] = id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255; }
+  g.putImageData(id, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 export function createStudio(opts = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!opts.preserve });
   renderer.setClearColor(0x000000, 0);
@@ -74,7 +103,7 @@ export function createStudio(opts = {}) {
       cam.updateProjectionMatrix();
     },
     // img: загруженная картинка (может бросить исключение, если чужой сервер не разрешает читать пиксели) или null
-    prepare(img, { bg = "#14161c", grad = ["#3a6a4a", "#10241a"] } = {}) {
+    prepare(img, { bg = "#14161c", grad = ["#3a6a4a", "#10241a"], relief = "lum", reliefScale = 6 } = {}) {
       const c = document.createElement("canvas"); c.width = 512; c.height = 768;
       const g = c.getContext("2d");
       let sideColor;
@@ -92,14 +121,17 @@ export function createStudio(opts = {}) {
       }
       const map = new THREE.CanvasTexture(c);
       map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-      return { map, side: sideColor };
+      const bump = relief && img ? reliefMap(c, relief) : null;
+      return { map, side: sideColor, bump, bumpScale: reliefScale };
     },
     draw(p, angleDeg) {
       cap.map = p.map; cap.emissiveMap = p.map;
+      if (!!cap.bumpMap !== !!p.bump) cap.needsUpdate = true;
+      cap.bumpMap = p.bump || null; cap.bumpScale = p.bumpScale || 0;
       side.color.copy(p.side).multiplyScalar(1.1);
       mesh.rotation.y = (angleDeg * Math.PI) / 180;
       renderer.render(scene, cam);
     },
-    release(p) { if (p && p.map) p.map.dispose(); },
+    release(p) { if (p && p.map) p.map.dispose(); if (p && p.bump) p.bump.dispose(); },
   };
 }

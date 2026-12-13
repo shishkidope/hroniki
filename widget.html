@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Хроники: виджет</title>
 <style>
-:root{color-scheme:dark;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--good:#4ade80;--ok:#fbbf24;--bad:#ff6b6b;--event:#4ade80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--good:#4ade80;--ok:#fbbf24;--bad:#ff6b6b;--gold:#ffc83d;--event:#4ade80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:transparent}
 body{color:var(--text);font:16px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
@@ -57,7 +57,7 @@ function clamp(){[].forEach.call(document.querySelectorAll(".note"),function(n){
 function fc(h,dk){if(!h||h.indexOf("color:#")<0)return h;return h.replace(/color:#([0-9a-f]{6})/gi,function(m,x){var c=[0,2,4].map(function(i){return parseInt(x.substr(i,2),16)}),l=(.299*c[0]+.587*c[1]+.114*c[2])/255,t=dk?(l<.6?(.6-l)/(1-l):0):(l>.5?(l-.5)/l:0);c=c.map(function(v){return Math.round(dk?v+(255-v)*t:v*(1-t))});return"color:#"+c.map(function(v){return("0"+v.toString(16)).slice(-2)}).join("")})}
 function card(x){
 var c=x.c||["#4b3a7a","#1a1530"];
-var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
+var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r==10?'gold':x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
 var box='<div class="cv" style="--c1:'+c[0]+';--c2:'+c[1]+'"><div class="b"><div class="f fr'+(x.i?' im':'')+'">'+(x.i?'<img src="'+esc(x.i)+'" alt="">':'')+'</div><div class="f sp"></div><div class="f bk"></div><div class="f rt"></div></div></div>';
 return '<div class="card">'+box+'<div><div class="top"><div><div class="date">'+F(last(x))+'</div><div class="title">'+esc(x.t)+'</div></div>'+rate+'</div>'+evh(fc(x.ev,true))+(x.n?'<div class="note">'+fc(x.n,true)+'</div>':'')+'</div></div>'}
 var T={games:"Игры",movies:"Фильмы | Сериалы | Мульты",anime:"Аниме"};
