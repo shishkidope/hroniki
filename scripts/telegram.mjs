@@ -71,7 +71,7 @@ function build(x, limit) {
   const head = ["<b>" + esc(dec(x.t)) + "</b>"]; // название: всегда жирным
   const ev = plain(x.ev);
   if (ev) head.push("<i>" + esc(ev) + "</i>"); // доп. строка: всегда курсивом
-  const rate = x.drop ? "Оценка: дроп" : typeof x.r === "number" ? "Оценка: " + x.r + "/10" : "";
+  const rate = x.drop ? "Оценка: дроп" : typeof x.r === "number" ? "Оценка: " + x.r + " из 10" : "";
   if (rate) head.push(rate);
   const base = head.join("\n");
   const make = (nt) => (nt ? base + "\n\n<blockquote>" + nt + "</blockquote>" : base); // комментарий: всегда цитатой
