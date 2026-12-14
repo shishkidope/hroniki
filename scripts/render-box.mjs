@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 
 export const W = 480, H = 640;
-const N = 72, FPS = 18; // 72 кадра при 18 к/с = 4 секунды, полный оборот
+const N = 144, FPS = 18; // 144 кадра при 18 к/с, полный оборот
 const ROOT = process.cwd();
 const BOX_H = 390;      // высота коробки в кадре, px (ширина = 260)
 let CMAP = {};
