@@ -114,6 +114,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 .soc a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--text)}
 .soc a:hover{background:var(--b);border-color:var(--b);color:#fff}
 .soc svg{overflow:visible;width:17px;height:17px;fill:currentColor}
+.note a,.event a{color:var(--accent);text-decoration:underline;overflow-wrap:anywhere}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/environments/RoomEnvironment.js":"./vendor/RoomEnvironment.js"}}</script>
 </head>
@@ -187,12 +188,13 @@ function chip(x){if(x.xid=="-")return"";var e,u,v,c,t,l;
 if(x.k=="games"){e=RT.steam[x.t];if(!e||!e.id||e.pct==null)return"";u="https://store.steampowered.com/app/"+e.id+"/";v=e.pct+"%";c=e.pct>=80?"good":e.pct>=60?"ok":"bad";t="Steam: "+(e.d||"")+", отзывов: "+e.n;l="steam"}
 else{e=RT.kp[x.t];if(!e||!e.id||!e.r)return"";u="https://www.kinopoisk.ru/film/"+e.id+"/";v=e.r.toFixed(1);c=e.r>=7?"good":e.r>=5?"ok":"bad";t="Кинопоиск";l="kp"}
 return'<div class="ext"><a class="ch" href="'+u+'" target="_blank" rel="noopener" title="'+t+'"><i>'+LG[l]+'</i><span style="--cc:var(--'+c+')">'+v+'</span></a></div>'}
+function lk(h){return h?h.replace(/(<a\b[\s\S]*?<\/a>)|(<[^>]*>)|([^<]+)/g,function(m,a,t,x){return x?x.replace(/https?:\/\/[^\s<>"']+/g,function(u){var e="";while(/[.,;:!?)\]]$/.test(u)){e=u.slice(-1)+e;u=u.slice(0,-1)}return'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>'+e}):m}):h}
 function card(x){
 var rate=x.drop?'<span class="drop">дроп</span>':x.r==null?'<span class="none">без оценки</span>':'<span class="rate" style="--rc:var(--'+(x.r==10?'gold':x.r>=8?'good':x.r>=5?'ok':'bad')+')">'+x.r+'<small>/10</small></span>';
 var F=fmt;var d=x.ds.map(F).join('<br>');
 var st=true,ci=x.i&&CM[x.i]?CM[x.i]:x.i,oe=ci!=x.i?' onerror="this.onerror=null;this.src=this.dataset.o" data-o="'+x.i.replace(/"/g,"%22")+'"':"";
 var box='<div class="cv'+(st?' st':'')+'" style="--c1:'+x.c[0]+';--c2:'+x.c[1]+(st&&x.i&&CL[x.i]?';--sc:'+CL[x.i]:'')+'"><div class="box"><div class="b"><div class="f fr'+(x.i?' im':'')+'">'+(x.i?'<img loading="lazy" src="'+ci.replace(/"/g,"%22")+'"'+oe+' alt="">':'')+'</div><div class="f sp"></div><div class="f bk">'+(x.i?'<img loading="lazy" src="'+ci.replace(/"/g,"%22")+'"'+oe+' alt="">':'')+'</div><div class="f rt"></div></div></div></div>';
-return '<article class="card">'+(admin?'<button class="edit" data-id="'+x.id+'" aria-label="Редактировать">\u270e</button>':'')+'<div class="cl">'+box+(x.k=="games"&&x.pl?'<a href="'+x.pl+'" target="_blank" rel="noopener">Плейлист</a>':'')+'</div><div><div class="top"><div><div class="date">'+d+'</div><div class="title">'+x.t+'</div></div><div class="rs">'+chip(x)+rate+'</div></div>'+((x.ev||x.n)?'<div class="row">'+'<div class="event">'+fc(x.ev||'',dk())+'</div>'+(x.n?'<div class="note">'+fc(x.n,dk())+'</div>':'')+'</div>':'')+'</div></article>'}
+return '<article class="card">'+(admin?'<button class="edit" data-id="'+x.id+'" aria-label="Редактировать">\u270e</button>':'')+'<div class="cl">'+box+(x.k=="games"&&x.pl?'<a href="'+x.pl+'" target="_blank" rel="noopener">Плейлист</a>':'')+'</div><div><div class="top"><div><div class="date">'+d+'</div><div class="title">'+x.t+'</div></div><div class="rs">'+chip(x)+rate+'</div></div>'+((x.ev||x.n)?'<div class="row">'+'<div class="event">'+lk(fc(x.ev||'',dk()))+'</div>'+(x.n?'<div class="note">'+lk(fc(x.n,dk()))+'</div>':'')+'</div>':'')+'</div></article>'}
 function render(){
 var nav=el("nav");var nb=function(t){return '<button role="tab" aria-selected="'+(t[0]==tab)+'" data-t="'+t[0]+'">'+t[1]+'</button>'};nav.innerHTML='<div class="n1">'+nb(TABS[0])+'</div><div class="n2">'+TABS.slice(1).map(nb).join("")+'</div>';
 nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){location.hash=b.dataset.t}});
@@ -257,7 +259,7 @@ function find(id){var r=null;Object.keys(DATA).forEach(function(k){DATA[k].forEa
 function closeDlg(){el("ov").hidden=true;editing=null;delArm=false;dlgCover=null;el("e_cv").value="";el("e_f").value="";el("e_x").textContent="Удалить"}
 function clean(h){return txt(h).trim()?h.trim():""}
 function openDlg(x){editing=x;var isNew=!x;
-el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":x.ev;el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
+el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":(x.ev||"");el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
 el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
 el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
