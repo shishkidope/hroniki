@@ -147,6 +147,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <p class="hint">Выдели текст в подписи или комментарии и нажми кнопку или цвет.</p>
 <div class="lb">Даты на стриме<div id="e_ds" style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px"></div><button type="button" class="chip" id="e_da">+ Ещё дата</button></div>
 <div class="lb">Оценка<input type="hidden" id="e_r"><div id="st_num" aria-live="polite"></div><div id="st_word"></div><div id="stars" role="group" aria-label="Оценка"></div></div>
+<div class="lb">Эффекты<div id="e_fx"><label><input type="checkbox" value="plat"> Платина</label><label><input type="checkbox" value="love"> Любимое</label><label><input type="checkbox" value="fire"> Огонь</label><label><input type="checkbox" value="stink"> Вонь</label></div></div>
 <label id="e_plw">Плейлист YouTube<input id="e_pl"></label>
 <label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label>
 <div class="lb">Обложка<div class="cvr"><input id="e_cv" placeholder="Вставь ссылку на картинку или выбери файл"><button type="button" class="chip" id="e_fb">Файл</button></div><input type="file" id="e_f" accept="image/*" hidden></div>
@@ -267,9 +268,10 @@ el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":(x.ev||"");el("e_n").
 el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
 el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
+[].forEach.call(el("e_fx").querySelectorAll("input"),function(c){c.checked=!isNew&&!!x.fx&&x.fx.indexOf(c.value)>=0});
 var upd=function(){el("e_plw").style.display=(isNew?el("e_k").value:x.k)=="games"?"":"none"};upd();el("e_k").onchange=upd;
 el("ov").hidden=false;el("e_t").focus()}
-function readFields(x){x.t=el("e_t").value;x.ev=clean(el("e_ev").innerHTML);x.n=clean(el("e_n").innerHTML);x.ds=getDs();sync(x);var v=el("e_r").value;x.drop=v=="d";x.r=(v==""||v=="d")?null:+v;if(x.k=="games")x.pl=el("e_pl").value;var xv=el("e_xid").value.trim();if(!xv)delete x.xid;else if(xv=="-")x.xid="-";else{var mm=xv.match(/(?:app|film|series)\/(\d+)/)||xv.match(/^(\d+)$/);if(mm)x.xid=+mm[1]}var cv=el("e_cv").value.trim();if(dlgCover)x.i=dlgCover;else if(!cv)delete x.i;else if(cv!="(загруженный файл)")x.i=cv;}
+function readFields(x){var fx=[].map.call(el("e_fx").querySelectorAll("input:checked"),function(c){return c.value});if(fx.length)x.fx=fx;else delete x.fx;x.t=el("e_t").value;x.ev=clean(el("e_ev").innerHTML);x.n=clean(el("e_n").innerHTML);x.ds=getDs();sync(x);var v=el("e_r").value;x.drop=v=="d";x.r=(v==""||v=="d")?null:+v;if(x.k=="games")x.pl=el("e_pl").value;var xv=el("e_xid").value.trim();if(!xv)delete x.xid;else if(xv=="-")x.xid="-";else{var mm=xv.match(/(?:app|film|series)\/(\d+)/)||xv.match(/^(\d+)$/);if(mm)x.xid=+mm[1]}var cv=el("e_cv").value.trim();if(dlgCover)x.i=dlgCover;else if(!cv)delete x.i;else if(cv!="(загруженный файл)")x.i=cv;}
 feed.addEventListener("click",function(e){var b=e.target.closest(".edit");if(b)openDlg(find(b.dataset.id))});
 el("add").onclick=function(){openDlg(null)};
 el("e_c").onclick=el("n_c").onclick=closeDlg;
@@ -289,7 +291,7 @@ function toast(m,ms){var t=el("toast");t.textContent=m;t.hidden=false;clearTimeo
 function nextTs(){var m=0;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(x){if(x.ts>m)m=x.ts})});return m+1}
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 function gh(method,path,body){return fetch("https://api.github.com/repos/"+REPO+"/"+path,{method:method,headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json"},body:body?JSON.stringify(body):undefined,cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(r.status==401?"токен не подошёл, войди заново":(j.message||r.status));return j})})}
-function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.tg)e.tg=x.tg;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
+function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.tg)e.tg=x.tg;if(x.fx)e.fx=x.fx;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
 async function persist(){
 if(!admin||!real){if(admin)toast("Данные не загрузились, сохранение отключено",6000);return}
 if(busy){again=true;return}busy=true;toast("Сохраняю…");
@@ -331,6 +333,7 @@ addEventListener("scroll",function(){el("up").hidden=scrollY<500},{passive:true}
 function pub(){return fetch("data.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 (admin?fetch("https://api.github.com/repos/"+REPO+"/contents/data.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(pub):pub()).then(function(d){init(d,true)}).catch(function(){init(DEMO,false)});
 </script>
+<script src="fx.js"></script>
 <script type="module" src="site3d.js"></script>
 </body>
 </html>
