@@ -55,7 +55,9 @@ function draw(o,T){
   var g=c.getContext("2d");g.clearRect(0,0,W,H);
   if(fx.indexOf("fire")>=0){
     var k=.8+.2*Math.sin(T*6)*Math.sin(T*2.3),G=g.createLinearGradient(0,y+h,0,y+h-55);
-    G.addColorStop(0,"rgba(255,80,0,"+.4*k+")");G.addColorStop(1,"rgba(255,80,0,0)");g.fillStyle=G;g.fillRect(x+1,y+h-55,w-2,54);
+    G.addColorStop(0,"rgba(255,80,0,"+.4*k+")");G.addColorStop(1,"rgba(255,80,0,0)");g.fillStyle=G;
+    var rr=Math.max(0,(parseFloat(getComputedStyle(o.w.firstChild).borderBottomLeftRadius)||10)-1),B=y+h-1;
+    g.beginPath();g.moveTo(x+1,y+h-55);g.lineTo(x+w-1,y+h-55);g.arcTo(x+w-1,B,x+1,B,rr);g.arcTo(x+1,B,x+1,y+h-55,rr);g.closePath();g.fill();
     if(R()<.6)o.p.push({x:x+R()*w,y:y+h,l:1,v:.8+R()*1.6,j:R()*9});
     g.globalCompositeOperation="lighter";
     o.p=o.p.filter(function(p){p.l-=.012;p.y-=p.v;p.x+=Math.sin(T*3+p.j)*.7;if(p.l<=0)return false;
