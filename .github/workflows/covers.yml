@@ -42,3 +42,22 @@ jobs:
             sleep 5
           done
           exit 1
+      - name: Найти обложки там, где их нет
+        env:
+          KP_TOKEN: ${{ secrets.KP_TOKEN }}
+        run: |
+          [ "$(node scripts/findcovers.mjs --count)" = "0" ] && exit 0
+          npm i --no-save --no-audit --no-fund sharp
+          git config user.name "covers-bot"
+          git config user.email "bot@users.noreply.github.com"
+          # если пока искали, на сайте что-то сохранили, начинаем заново со свежих данных
+          for i in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            node scripts/findcovers.mjs
+            git add data.json covers
+            git diff --cached --quiet && exit 0
+            git commit -m "Обложки найдены автоматически"
+            git push && exit 0
+            sleep 5
+          done
+          exit 1
