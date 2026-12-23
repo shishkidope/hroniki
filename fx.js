@@ -7,13 +7,22 @@ st.textContent=
 +'.fx-plat .card{border-color:#cfd8e6;box-shadow:0 0 6px #cfe0ff55}'
 +'.fx-plat .card::after{content:"";position:absolute;inset:-1px;border-radius:10px;padding:2px;pointer-events:none;background:linear-gradient(115deg,#8b95a8 0 40%,#fff 50%,#8b95a8 60% 100%) 0 0/300% 100%,#aab;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:fxgl 4s ease-in-out infinite}'
 +'@keyframes fxgl{0%,55%{background-position:100% 0}100%{background-position:0 0}}'
-+'.fx-fire .card{border-color:#ff7a1a;box-shadow:inset 0 -20px 40px -20px #ff5a0077}'
++'.fx-fire .card{border-color:#a34a18}'
++'.fxr{display:flex;flex-direction:column;align-items:flex-end;flex:none}.fxs{display:flex;flex-direction:column;align-items:flex-end;margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted);opacity:.8;white-space:nowrap}'
 +'.fx-love .card{animation:fxhb 1.3s infinite}'
 +'@keyframes fxhb{0%,40%,100%{box-shadow:0 0 0 #ff2d4a00;transform:none}10%,28%{box-shadow:0 0 12px 1px #ff2d4a;transform:scale(1.004)}19%{box-shadow:0 0 6px #ff2d4a88;transform:none}}'
 +'.fx-drop .card{filter:grayscale(.6) brightness(.85)}'
 +'@media(prefers-reduced-motion:reduce){.fxw .card,.fxw .card::after{animation:none!important}}';
 document.head.appendChild(st);
 
+var NAMES={plat:"🏆 платина",fire:"🔥 круто",love:"❤️ любимое",stink:"💩 говно"};
+function status(card,fx){
+  var rs=card.querySelector(".rs"),t=Object.keys(NAMES).filter(function(k){return fx.indexOf(k)>=0});
+  if(!rs||!t.length)return;
+  var col=document.createElement("div"),s=document.createElement("div");col.className="fxr";s.className="fxs";
+  t.forEach(function(k){var d=document.createElement("span");d.textContent=NAMES[k];s.appendChild(d)});
+  rs.parentNode.insertBefore(col,rs);col.appendChild(rs);col.appendChild(s);
+}
 var feed=document.getElementById("feed"),list=[],R=Math.random;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.target.fxo)e.target.fxo.v=e.isIntersecting})},{rootMargin:"60px"});
 function scan(){
@@ -24,7 +33,7 @@ function scan(){
       var x=find(card.dataset.id);if(!x)return;
       var fx=(x.fx||[]).slice();if(x.drop)fx.push("drop");if(!fx.length)return;
       w=document.createElement("div");w.className="fxw "+fx.map(function(f){return"fx-"+f}).join(" ");
-      card.parentNode.insertBefore(w,card);w.appendChild(card);w.appendChild(document.createElement("canvas"));
+      status(card,fx);card.parentNode.insertBefore(w,card);w.appendChild(card);w.appendChild(document.createElement("canvas"));
       w.fxo={w:w,c:w.lastChild,fx:fx,p:[],v:false};
     }
     list.push(w.fxo);io.observe(w);
@@ -38,10 +47,13 @@ function draw(o,T){
   if(c.width!=W||c.height!=H){c.width=W;c.height=H}
   var g=c.getContext("2d");g.clearRect(0,0,W,H);
   if(fx.indexOf("fire")>=0){
-    for(i=0;i<4;i++)o.p.push({x:x+R()*w,y:y+h+R()*6,l:1,s:7+R()*8,v:1.4+R()*1.6});
+    var k=.8+.2*Math.sin(T*6)*Math.sin(T*2.3),G=g.createLinearGradient(0,y+h,0,y+h-55);
+    G.addColorStop(0,"rgba(255,80,0,"+.4*k+")");G.addColorStop(1,"rgba(255,80,0,0)");g.fillStyle=G;g.fillRect(x+1,y+h-55,w-2,54);
+    if(R()<.6)o.p.push({x:x+R()*w,y:y+h,l:1,v:.8+R()*1.6,j:R()*9});
     g.globalCompositeOperation="lighter";
-    o.p=o.p.filter(function(p){p.l-=.044;p.y-=p.v;p.x+=Math.sin(p.y/11)*1.2;if(p.l<=0)return false;
-      var r=p.s*p.l,q=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r);q.addColorStop(0,"rgba(255,"+(60+170*p.l|0)+",20,"+p.l*.4+")");q.addColorStop(1,"rgba(255,40,0,0)");g.fillStyle=q;g.fillRect(p.x-r,p.y-r,r*2,r*2);return true});
+    o.p=o.p.filter(function(p){p.l-=.012;p.y-=p.v;p.x+=Math.sin(T*3+p.j)*.7;if(p.l<=0)return false;
+      var q=g.createRadialGradient(p.x,p.y,0,p.x,p.y,5);q.addColorStop(0,"rgba(255,120,0,"+p.l*.7+")");q.addColorStop(1,"rgba(255,120,0,0)");g.fillStyle=q;g.fillRect(p.x-5,p.y-5,10,10);
+      g.fillStyle="rgba(255,200,90,"+p.l+")";g.fillRect(p.x-1,p.y-1,2,2);return true});
     g.globalCompositeOperation="source-over";
   }
   if(fx.indexOf("stink")>=0){
