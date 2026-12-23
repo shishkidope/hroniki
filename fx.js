@@ -8,6 +8,10 @@ st.textContent=
 +'.fx-plat.on .card::after{content:"";position:absolute;inset:-1px;border-radius:10px;padding:2px;pointer-events:none;background:linear-gradient(115deg,#8b95a8 0 40%,#fff 50%,#8b95a8 60% 100%) 0 0/300% 100%,#aab;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:fxgl 4s ease-in-out infinite}'
 +'@keyframes fxgl{0%,55%{background-position:100% 0}100%{background-position:0 0}}'
 +'.fx-fire .card{border-color:#a34a18}'
+/* жар снизу рисует сама плашка: форма и ширина всегда совпадают с ней */
++'.fx-fire .card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(0deg,rgba(255,80,0,.4),rgba(255,80,0,0) 55px)}'
++'.fx-fire.on .card::before{animation:fxheat 1.4s ease-in-out infinite alternate}'
++'@keyframes fxheat{from{opacity:.6}to{opacity:1}}'
 +'.fxr{display:flex;flex-direction:column;align-items:flex-end;flex:none}.fxs{display:flex;flex-direction:column;align-items:flex-end;margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted);opacity:.8;white-space:nowrap}'
 +'.fx-love.on .card{animation:fxhb 1.3s infinite}'
 +'@keyframes fxhb{0%,40%,100%{box-shadow:0 0 0 #ff2d4a00;transform:none}10%,28%{box-shadow:0 0 12px 1px #ff2d4a;transform:scale(1.004)}19%{box-shadow:0 0 6px #ff2d4a88;transform:none}}'
@@ -54,10 +58,6 @@ function draw(o,T){
   if(c.width!=W||c.height!=H){c.width=W;c.height=H}
   var g=c.getContext("2d");g.clearRect(0,0,W,H);
   if(fx.indexOf("fire")>=0){
-    var k=.8+.2*Math.sin(T*6)*Math.sin(T*2.3),G=g.createLinearGradient(0,y+h,0,y+h-55);
-    G.addColorStop(0,"rgba(255,80,0,"+.4*k+")");G.addColorStop(1,"rgba(255,80,0,0)");g.fillStyle=G;
-    var rr=Math.max(0,(parseFloat(getComputedStyle(o.w.firstChild).borderBottomLeftRadius)||10)-1),B=y+h-1;
-    g.beginPath();g.moveTo(x+1,y+h-55);g.lineTo(x+w-1,y+h-55);g.arcTo(x+w-1,B,x+1,B,rr);g.arcTo(x+1,B,x+1,y+h-55,rr);g.closePath();g.fill();
     if(R()<.6)o.p.push({x:x+R()*w,y:y+h,l:1,v:.8+R()*1.6,j:R()*9});
     g.globalCompositeOperation="lighter";
     o.p=o.p.filter(function(p){p.l-=.012;p.y-=p.v;p.x+=Math.sin(T*3+p.j)*.7;if(p.l<=0)return false;
