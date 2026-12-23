@@ -11,8 +11,7 @@ st.textContent=
 +'.fxr{display:flex;flex-direction:column;align-items:flex-end;flex:none}.fxs{display:flex;flex-direction:column;align-items:flex-end;margin-top:4px;font-size:11px;line-height:1.5;color:var(--muted);opacity:.8;white-space:nowrap}'
 +'.fx-love.on .card{animation:fxhb 1.3s infinite}'
 +'@keyframes fxhb{0%,40%,100%{box-shadow:0 0 0 #ff2d4a00;transform:none}10%,28%{box-shadow:0 0 12px 1px #ff2d4a;transform:scale(1.004)}19%{box-shadow:0 0 6px #ff2d4a88;transform:none}}'
-+'.fx-drop.on .card{filter:grayscale(.6) brightness(.85)}'
-+'@media(prefers-reduced-motion:reduce){.fxw .card,.fxw .card::after{animation:none!important}}';
++'.fx-drop.on .card{filter:grayscale(.6) brightness(.85)}';
 document.head.appendChild(st);
 
 var NAMES={plat:"🏆 платина",fire:"🔥 круто",love:"❤️ любимое",stink:"💩 говно"};
@@ -81,6 +80,6 @@ function draw(o,T){
   }
 }
 /* 30 кадров в секунду и только то, что на экране */
-var last=0,still=matchMedia("(prefers-reduced-motion:reduce)");
-(function loop(t){requestAnimationFrame(loop);t=t||0;if(t-last<(still.matches?700:32))return;last=t;list.forEach(function(o){if(!o.v)return;var moving=o.fx.indexOf("fire")>=0||o.fx.indexOf("stink")>=0;if(!moving&&o.done)return;if(!o.fx.some(function(f){return f=="fire"||f=="stink"||f=="drop"}))return;draw(o,t/1000);o.done=true})})();
+var last=0;
+(function loop(t){requestAnimationFrame(loop);t=t||0;if(t-last<32)return;last=t;list.forEach(function(o){if(!o.v)return;var moving=o.fx.indexOf("fire")>=0||o.fx.indexOf("stink")>=0;if(!moving&&o.done)return;if(!o.fx.some(function(f){return f=="fire"||f=="stink"||f=="drop"}))return;draw(o,t/1000);o.done=true})})();
 })();
