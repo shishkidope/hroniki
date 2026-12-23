@@ -32,10 +32,10 @@ new MutationObserver(scan).observe(feed,{childList:true});scan();
 
 /* подготовка файла из редактора: уменьшить и размыть прямо в браузере */
 function read(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r.readAsDataURL(blob)})}
-function paint(g,src,w,h){if("filter" in g)g.filter="blur(2px)";g.drawImage(src,-6,-6,w+12,h+12)}
-function canvas(sw,sh){var k=Math.min(1,480/sw),c=document.createElement("canvas");c.width=Math.round(sw*k/2)*2;c.height=Math.round(sh*k/2)*2;return c}
+function paint(g,src,w,h){if("filter" in g)g.filter="blur(1px)";g.drawImage(src,-6,-6,w+12,h+12)}
+function canvas(sw,sh){var k=Math.min(1,960/sw),c=document.createElement("canvas");c.width=Math.round(sw*k/2)*2;c.height=Math.round(sh*k/2)*2;return c}
 function image(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();
-  im.onload=function(){var c=canvas(im.width,im.height);paint(c.getContext("2d"),im,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};
+  im.onload=function(){var c=canvas(im.width,im.height);paint(c.getContext("2d"),im,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.85))};
   im.onerror=function(){no(new Error("картинка не открылась"))};im.src=u})}
 function video(f){return new Promise(function(ok,no){
   if(!window.MediaRecorder)return no(new Error("браузер не умеет сжимать видео"));
@@ -44,7 +44,7 @@ function video(f){return new Promise(function(ok,no){
   v.onloadeddata=function(){
     var c=canvas(v.videoWidth,v.videoHeight),g=c.getContext("2d");paint(g,v,c.width,c.height);
     var type=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(t){return MediaRecorder.isTypeSupported(t)})[0];
-    var rec=new MediaRecorder(c.captureStream(24),{mimeType:type,videoBitsPerSecond:600000}),parts=[],on=true;
+    var rec=new MediaRecorder(c.captureStream(24),{mimeType:type,videoBitsPerSecond:1800000}),parts=[],on=true;
     rec.ondataavailable=function(e){parts.push(e.data)};
     rec.onstop=function(){URL.revokeObjectURL(u);read(new Blob(parts,{type:type.split(";")[0]})).then(ok,no)};
     function stop(){if(!on)return;on=false;v.pause();rec.stop()}
