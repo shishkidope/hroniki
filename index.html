@@ -151,6 +151,8 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <label id="e_plw">Плейлист YouTube<input id="e_pl"></label>
 <label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label>
 <div class="lb">Обложка<div class="cvr"><input id="e_cv" placeholder="Вставь ссылку на картинку или выбери файл"><button type="button" class="chip" id="e_fb">Файл</button></div><input type="file" id="e_f" accept="image/*" hidden></div>
+<div class="lb">Фон карточки (видео, картинка, гифка)<div class="cvr"><input id="e_bg" placeholder="Прямая ссылка на файл или выбери файл"><button type="button" class="chip" id="e_bgb">Файл</button></div><input type="file" id="e_bgf" accept="image/*,video/*" hidden></div>
+<label>Видимость фона: <span id="e_bgv"></span><input type="range" id="e_bgo" min="5" max="70" step="5"></label>
 <div class="btns" id="b_edit"><button class="chip pri" id="e_s">Сохранить</button><button class="chip" id="e_u">Сохранить и поднять наверх</button><button class="chip" id="e_tgb">Отправить в Telegram</button><button class="chip" id="e_c">Отмена</button><button class="chip del" id="e_x">Удалить</button></div>
 <div class="btns" id="b_new"><button class="chip pri" id="n_s">Добавить</button><button class="chip" id="n_c">Отмена</button></div>
 <p class="hint">Правки сохраняются в GitHub, виджет обновится примерно через минуту.</p>
@@ -261,17 +263,25 @@ el("pick").addEventListener("change",function(){setColor(this.value)});
 el("e_da").onclick=function(){dRow(today())};el("e_fb").onclick=function(){el("e_f").click()};el("e_cv").oninput=function(){dlgCover=null};
 el("e_f").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,450/im.height,300/im.width),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);var g=cv.getContext("2d");g.fillStyle="#0b0e14";g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);dlgCover=cv.toDataURL("image/jpeg",.85);el("e_cv").value="файл: "+f.name};im.src=r.result};r.readAsDataURL(f)};
 function find(id){var r=null;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(x){if(x.id==id)r=x})});return r}
-function closeDlg(){el("ov").hidden=true;editing=null;delArm=false;dlgCover=null;el("e_cv").value="";el("e_f").value="";el("e_x").textContent="Удалить"}
+function closeDlg(){el("ov").hidden=true;editing=null;delArm=false;dlgCover=null;el("e_cv").value="";el("e_f").value="";el("e_x").textContent="Удалить";dlgBg=null;bgJob++;bgBusy(false);el("e_bg").value=""}
 function clean(h){return txt(h).trim()?h.trim():""}
 function openDlg(x){editing=x;var isNew=!x;
 el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":(x.ev||"");el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
+dlgBg=null;bgJob++;bgBusy(false);el("e_bg").value=(isNew||!x.bg)?"":(x.bg.indexOf("data:")==0?"(загруженный файл)":x.bg);el("e_bgo").value=(!isNew&&x.bgo)||35;bgOpacity();
 el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
 el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
 [].forEach.call(el("e_fx").querySelectorAll("input"),function(c){c.checked=!isNew&&!!x.fx&&x.fx.indexOf(c.value)>=0});
 var upd=function(){el("e_plw").style.display=(isNew?el("e_k").value:x.k)=="games"?"":"none"};upd();el("e_k").onchange=upd;
 el("ov").hidden=false;el("e_t").focus()}
-function readFields(x){var fx=[].map.call(el("e_fx").querySelectorAll("input:checked"),function(c){return c.value});if(fx.length)x.fx=fx;else delete x.fx;x.t=el("e_t").value;x.ev=clean(el("e_ev").innerHTML);x.n=clean(el("e_n").innerHTML);x.ds=getDs();sync(x);var v=el("e_r").value;x.drop=v=="d";x.r=(v==""||v=="d")?null:+v;if(x.k=="games")x.pl=el("e_pl").value;var xv=el("e_xid").value.trim();if(!xv)delete x.xid;else if(xv=="-")x.xid="-";else{var mm=xv.match(/(?:app|film|series)\/(\d+)/)||xv.match(/^(\d+)$/);if(mm)x.xid=+mm[1]}var cv=el("e_cv").value.trim();if(dlgCover)x.i=dlgCover;else if(!cv)delete x.i;else if(cv!="(загруженный файл)")x.i=cv;}
+function readFields(x){var fx=[].map.call(el("e_fx").querySelectorAll("input:checked"),function(c){return c.value});if(fx.length)x.fx=fx;else delete x.fx;x.t=el("e_t").value;x.ev=clean(el("e_ev").innerHTML);x.n=clean(el("e_n").innerHTML);x.ds=getDs();sync(x);var v=el("e_r").value;x.drop=v=="d";x.r=(v==""||v=="d")?null:+v;if(x.k=="games")x.pl=el("e_pl").value;var xv=el("e_xid").value.trim();if(!xv)delete x.xid;else if(xv=="-")x.xid="-";else{var mm=xv.match(/(?:app|film|series)\/(\d+)/)||xv.match(/^(\d+)$/);if(mm)x.xid=+mm[1]}var cv=el("e_cv").value.trim();if(dlgCover)x.i=dlgCover;else if(!cv)delete x.i;else if(cv!="(загруженный файл)")x.i=cv;
+var bv=el("e_bg").value.trim();if(dlgBg)x.bg=dlgBg;else if(!bv)delete x.bg;else if(bv.indexOf("файл")!=0&&bv!="(загруженный файл)")x.bg=bv;var bo=+el("e_bgo").value;if(x.bg&&bo!=35)x.bgo=bo;else delete x.bgo}
+var dlgBg=null,bgJob=0;
+function bgBusy(on){["e_s","e_u","e_tgb","n_s"].forEach(function(i){el(i).disabled=on})}
+function bgOpacity(){el("e_bgv").textContent=el("e_bgo").value+"%"}
+el("e_bgo").oninput=bgOpacity;el("e_bgb").onclick=function(){el("e_bgf").click()};el("e_bg").oninput=function(){dlgBg=null;bgJob++;bgBusy(false)};
+el("e_bgf").onchange=function(){var f=this.files[0];this.value="";if(!f)return;var job=++bgJob;dlgBg=null;bgBusy(true);el("e_bg").value=f.type.indexOf("video/")==0?"Сжимаю видео, не закрывай вкладку…":"Обрабатываю…";
+bgPrepare(f).then(function(d){if(job!=bgJob)return;dlgBg=d;el("e_bg").value="файл: "+f.name;bgBusy(false)}).catch(function(e){if(job!=bgJob)return;el("e_bg").value=editing&&editing.bg?(editing.bg.indexOf("data:")==0?"(загруженный файл)":editing.bg):"";bgBusy(false);toast("Фон не добавился: "+e.message,6000)})};
 feed.addEventListener("click",function(e){var b=e.target.closest(".edit");if(b)openDlg(find(b.dataset.id))});
 el("add").onclick=function(){openDlg(null)};
 el("e_c").onclick=el("n_c").onclick=closeDlg;
@@ -291,12 +301,13 @@ function toast(m,ms){var t=el("toast");t.textContent=m;t.hidden=false;clearTimeo
 function nextTs(){var m=0;Object.keys(DATA).forEach(function(k){DATA[k].forEach(function(x){if(x.ts>m)m=x.ts})});return m+1}
 function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 function gh(method,path,body){return fetch("https://api.github.com/repos/"+REPO+"/"+path,{method:method,headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github+json"},body:body?JSON.stringify(body):undefined,cache:"no-store"}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(r.status==401?"токен не подошёл, войди заново":(j.message||r.status));return j})})}
-function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.tg)e.tg=x.tg;if(x.fx)e.fx=x.fx;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
+function snap(){var o={};["games","movies","anime"].forEach(function(k){o[k]=DATA[k].slice().sort(function(a,b){return b.ts-a.ts}).map(function(x){var e={t:x.t};if(x.ev)e.ev=x.ev;if(x.n)e.n=x.n;e.ds=x.ds;e.r=x.r==null?null:x.r;if(x.drop)e.drop=true;if(x.pl)e.pl=x.pl;if(x.xid)e.xid=x.xid;if(x.tg)e.tg=x.tg;if(x.fx)e.fx=x.fx;if(x.bg)e.bg=x.bg;if(x.bgo)e.bgo=x.bgo;if(x.i)e.i=x.i;e.c=x.c;e.ts=x.ts;return e})});return JSON.stringify(o)}
 async function persist(){
 if(!admin||!real){if(admin)toast("Данные не загрузились, сохранение отключено",6000);return}
 if(busy){again=true;return}busy=true;toast("Сохраняю…");
 try{
 for(var k of ["games","movies","anime"])for(var x of DATA[k])if(x.i&&x.i.indexOf("data:")==0){var p="covers/u"+Date.now()+"_"+x.id+".jpg";await gh("PUT","contents/"+p,{message:"Обложка",content:x.i.split(",")[1],branch:"main"});x.i=p}
+for(var k of ["games","movies","anime"])for(var x of DATA[k])if(x.bg&&x.bg.indexOf("data:")==0){var d=x.bg,ext=d.slice(d.indexOf("/")+1,d.indexOf(";")).replace("jpeg","jpg"),bp="bg/"+Date.now()+"_"+x.id+"."+ext;toast("Загружаю фон…");await gh("PUT","contents/"+bp,{message:"Фон карточки",content:d.split(",")[1],branch:"main"});BGLOCAL[bp]=d;x.bg=bp}
 var cur=await gh("GET","contents/data.json?ref=main");
 await gh("PUT","contents/data.json",{message:"Правка с сайта",content:b64(snap()),sha:cur.sha,branch:"main"});
 toast("Сохранено ✓"+(tgPend?" Пост в Telegram уйдёт через 1–2 минуты":""),tgPend?5000:2500);tgPend=false
@@ -334,6 +345,7 @@ function pub(){return fetch("data.json",{cache:"no-store"}).then(function(r){if(
 (admin?fetch("https://api.github.com/repos/"+REPO+"/contents/data.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(pub):pub()).then(function(d){init(d,true)}).catch(function(){init(DEMO,false)});
 </script>
 <script src="fx.js"></script>
+<script src="bg.js"></script>
 <script type="module" src="site3d.js"></script>
 </body>
 </html>
