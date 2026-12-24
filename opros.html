@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Хроники: опрос</title><style>
-:root{color-scheme:dark;--bg:#0b0e14;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--gold:#ffc83d;--ev:#4ade80}
+:root{color-scheme:dark;--bg:#0b0e14;--card:#12161f;--text:#eef0f5;--muted:#8b93a7;--line:#232838;--accent:#9b7bff;--gold:#ffc83d;--ev:#4ade80;--event:#4ade80;--event:#4ade80}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:720px;margin:auto;padding:12px}h1{font-size:22px;margin:4px 0;text-align:center}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
@@ -58,10 +58,16 @@ a.ch span{padding:5px 7px;font-weight:700;font-variant-numeric:tabular-nums;colo
 .ev{color:var(--ev);white-space:pre-line}.gold{color:var(--gold)}
 .demo{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
 @media(prefers-reduced-motion:reduce){.f{transition:none}}
+.c3{position:absolute;left:-10%;top:-10%;width:120%;height:120%;pointer-events:none}
+.cv.d3 .b{display:none}
+body{font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}main{max-width:840px;padding:20px 16px 60px}.info{font-size:14px}
+@media(min-width:700px){html{zoom:1.25}}
+@media(max-width:480px){.cv{--w:96px;--d:9px}main{padding-left:12px;padding-right:12px}}
 </style><main><h1>Хроники</h1>
 <div class="row"><a class="btn" href="index.html">← Хроники</a></div>
 <div id="m"></div><div class="row" id="cnt"></div><div id="feed"></div><div id="end"></div>
 </main>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/environments/RoomEnvironment.js":"./vendor/RoomEnvironment.js"}}</script>
 <script src="opros-config.js"></script>
 <script>
 const S={k:0,y:0,n:16},ST={plat:'🏆 платина',love:'❤️',fire:'🔥',stink:'💩'};
@@ -74,6 +80,9 @@ const pool=()=>D.filter(e=>(e.k=='games')!=S.k&&(!S.y||(e.ds||[]).some(d=>d.star
 let voter=load('opros:voter');if(!voter){voter=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');keep('opros:voter',voter)}
 function menu(){const g=(key,a)=>'<div class="row">'+a.map(([v,l])=>`<button class="${S[key]==v?'on':''}" onclick="S.${key}=${v};start()">${l}</button>`).join('')+'</div>';
 $('m').innerHTML=g('k',[[0,'Игровой'],[1,'Просмотровый']])+g('y',[[0,'Общий'],...[2022,2023,2024,2025,2026].map(y=>[y,y])])+g('n',[[16,'16'],[32,'32'],[0,'Все ('+pool().length+')']])}
+let dragged=false,downX=0;
+addEventListener('pointerdown',v=>{downX=v.clientX;dragged=false},true);
+addEventListener('pointermove',v=>{if(v.buttons&&Math.abs(v.clientX-downX)>8)dragged=true},true);
 function card(e){const el=document.createElement('div');el.className='op';const src=CM[e.i]||e.i,c=e.c||['#333','#111'];
 const im=src?`<img src="${esc(src)}" alt="" draggable="false">`:'';
 el.innerHTML=`<div class="card" role="button" tabindex="0" data-id="${key(e)}"><div class="cv st" style="--c1:${c[0]};--c2:${c[1]}${CL[e.i]?';--sc:'+CL[e.i]:''}"><div class="box"><div class="b"><div class="f fr${im?' im':''}">${im}</div><div class="f sp"></div><div class="f bk">${im}</div><div class="f rt"></div></div></div></div><div class="name"></div></div><div class="info">${e.drop?'дроп · ':''}${e.r!=null?'оценка '+e.r+'/10 ':''}${(e.fx||[]).map(x=>ST[x]||'').join(' ')}<div class="ev">${e.ev||''}</div><div>${e.n||''}</div></div>${/^https:/.test(e.pl||'')?`<div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(e.pl)}">▶ Плейлист</a></div>`:''}`;
@@ -81,7 +90,7 @@ el.querySelector('.name').textContent=e.t;el.e=e;const cd=el.querySelector('.car
 bx.onpointerdown=v=>{x0=v.clientX;moved=false;bx.setPointerCapture(v.pointerId)};
 bx.onpointermove=v=>{if(x0==null)return;const d=v.clientX-x0;if(Math.abs(d)>8)moved=true;if(moved){b.classList.add('drag');b.style.setProperty('--ry',24+d*.8+'deg')}};
 bx.onpointerup=bx.onpointercancel=()=>{x0=null;b.classList.remove('drag');b.style.removeProperty('--ry')};
-cd.onclick=()=>{if(!moved)pick(el);moved=false};cd.onkeydown=v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();pick(el)}};return el}
+cd.onclick=()=>{if(!dragged)pick(el);dragged=false};cd.onkeydown=v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();pick(el)}};return el}
 function start(fresh){menu();busy=false;$('end').innerHTML='';const a=$('feed');a.innerHTML='';
 const P=pool(),sv=fresh?null:load(slot()),by=k=>P.find(e=>key(e)==k);let pair;
 if(sv&&sv.pair.every(by)){q=sv.q.map(by).filter(Boolean);total=sv.total;i=sv.i;pair=sv.pair.map(by)}
@@ -105,6 +114,7 @@ end.innerHTML=`<div class="demo"><b>Статистика опроса</b> · г�
 catch(x){end.innerHTML='<div class="demo">Голос не сохранился: сервер опроса не отвечает.</div>'+again}}
 const J=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 Promise.all(['data.json','covers-map.json','colors.json'].map(J)).then(([d,m,c])=>{CM=m;CL=c;D=['games','movies','anime'].flatMap(k=>(d[k]||[]).map(e=>({...e,k})));start();
-const f=document.createElement('script');f.src='fx.js';document.body.append(f)});
+const f=document.createElement('script');f.src='fx.js';document.body.append(f);
+const g=document.createElement('script');g.type='module';g.src='site3d.js';document.body.append(g)});
 start();
 </script></html>
