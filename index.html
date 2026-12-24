@@ -203,7 +203,7 @@ function anchor(){var cs=document.querySelectorAll("#feed .card[data-id]");for(v
 function back(a){var c=document.querySelector('#feed .card[data-id="'+a.id+'"]');if(c)scrollBy(0,c.getBoundingClientRect().top-a.top)}
 function render(k){var a=k===true?anchor():null;render0();if(a){back(a);requestAnimationFrame(function(){back(a);requestAnimationFrame(function(){back(a)})})}}
 function render0(){
-var nav=el("nav");var nb=function(t){return '<button role="tab" aria-selected="'+(t[0]==tab)+'" data-t="'+t[0]+'">'+t[1]+'</button>'};nav.innerHTML='<div class="n1">'+nb(TABS[0])+'</div><div class="n2">'+TABS.slice(1).map(nb).join("")+'</div>'+'<div class="n1"><button data-go="itogi.html">Итоги</button></div>';
+var nav=el("nav");var nb=function(t){return '<button role="tab" aria-selected="'+(t[0]==tab)+'" data-t="'+t[0]+'">'+t[1]+'</button>'};nav.innerHTML='<div class="n1">'+nb(TABS[0])+'</div><div class="n2">'+TABS.slice(1).map(nb).join("")+'</div>'+'<div class="n1"><button data-go="itogi.html">Итоги</button> <button data-go="opros.html">Опрос</button></div>';
 nav.querySelectorAll("button").forEach(function(b){b.onclick=function(){if(b.dataset.go)location.href=b.dataset.go;else location.hash=b.dataset.t}});
 var q=el("q").value.trim().toLowerCase(),f=el("feed"),home=tab=="home"&&!q;
 el("sort").style.display=el("year").style.display=(tab=="home")?"none":"";
@@ -345,6 +345,8 @@ function pub(){return fetch("data.json",{cache:"no-store"}).then(function(r){if(
 (admin?fetch("https://api.github.com/repos/"+REPO+"/contents/data.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(pub):pub()).then(function(d){init(d,true)}).catch(function(){init(DEMO,false)});
 </script>
 <script src="fx.js"></script>
+<script src="opros-config.js"></script>
+<script src="opros-line.js"></script>
 <script src="bg.js"></script>
 <script type="module" src="site3d.js"></script>
 </body>
