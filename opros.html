@@ -80,7 +80,7 @@ const poll=()=>(S.k?'v':'g')+':'+(S.y||'all'),slot=()=>'opros:'+poll()+':'+S.n;
 const pool=()=>D.filter(e=>(e.k=='games')!=S.k&&(!S.y||(e.ds||[]).some(d=>d.startsWith(S.y))));
 let voter=load('opros:voter');if(!voter){voter=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');keep('opros:voter',voter)}
 function menu(){const g=(key,a)=>'<div class="row">'+a.map(([v,l])=>`<button class="${S[key]==v?'on':''}" onclick="S.${key}=${v};start()">${l}</button>`).join('')+'</div>';
-$('m').innerHTML=g('k',[[0,'Игровой'],[1,'Просмотровый']])+g('y',[[0,'Общий'],...[2022,2023,2024,2025,2026].map(y=>[y,y])])+g('n',[[16,'16'],[32,'32'],[0,'Все ('+pool().length+')']])}
+$('m').innerHTML=g('k',[[0,'Игровой'],[1,'Просмотровый']])+g('y',[[0,'Общий'],...[...new Set(D.flatMap(e=>(e.ds||[]).map(d=>+d.slice(0,4))))].sort((a,b)=>b-a).map(y=>[y,y])])+g('n',[[16,'16'],[32,'32'],[0,'Все ('+pool().length+')']])}
 let dragged=false,downX=0;
 addEventListener('pointerdown',v=>{downX=v.clientX;dragged=false},true);
 addEventListener('pointermove',v=>{if(v.buttons&&Math.abs(v.clientX-downX)>8)dragged=true},true);
