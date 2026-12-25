@@ -15,8 +15,10 @@ function add(){
     });
     if(!t.length)return;
     var d=document.createElement("div");d.className="opl";d.textContent=t.join("\n");
-    d.style.cssText="white-space:pre-line;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:8px;padding-top:6px";
-    c.lastElementChild.appendChild(d);
+    d.style.cssText="white-space:pre-line;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:auto;padding-top:6px";
+    var col=c.lastElementChild;col.style.display="flex";col.style.flexDirection="column";
+    if(col.lastElementChild)col.lastElementChild.style.marginBottom="8px";
+    col.appendChild(d);
   });
 }
 new MutationObserver(add).observe(feed,{childList:true});
