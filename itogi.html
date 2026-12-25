@@ -274,13 +274,13 @@ r.querySelectorAll(".top3 li").forEach(function(l){l.style.transitionDelay=[].in
 }
 prep(document);
 if(!window.IntersectionObserver)return;
-function count(n){var full=n._t||(n._t=n.textContent),m=full.match(/^([+\u2212-]?)(\d[\d\s]*(?:,\d+)?)(.*)$/);if(!m)return;
+function count(n){var full=n._t||(n._t=n.textContent),m=full.match(/^([+\u2212-]?)(\d(?:[\d\s]*\d)?(?:,\d+)?)([\s\S]*)$/);if(!m)return;
 var dec=(m[2].split(",")[1]||"").length,to=parseFloat(m[2].replace(/\s/g,"").replace(",",".")),t0;
 cancelAnimationFrame(n._r);
 n._r=requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1200),x=(to*(1-Math.pow(1-p,3))).toFixed(dec).split(".");
 n.textContent=p<1?m[1]+x[0].replace(/\B(?=(\d{3})+$)/g," ")+(x[1]?","+x[1]:"")+m[3]:full;if(p<1)n._r=requestAnimationFrame(f)})}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;io.unobserve(t);t.classList.add("go");
-var b=t.querySelector("b");if(t.classList.contains("tile")&&b)count(b)})},{threshold:.4});
+var b=t.querySelector("b");if(t.classList.contains("tile")&&b){count(b);t.querySelectorAll("i.up,i.dn").forEach(count)}})},{threshold:.4});
 var seen=new WeakSet(),ready=false;
 function watch(){if(!ready)return;document.querySelectorAll(".tile,.bars,.top3").forEach(function(e){if(!seen.has(e)){seen.add(e);io.observe(e)}})}
 document.documentElement.classList.add("an");
