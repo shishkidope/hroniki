@@ -281,9 +281,13 @@ n._r=requestAnimationFrame(function f(t){t0=t0||t;var p=Math.min(1,(t-t0)/1200),
 n.textContent=p<1?m[1]+x[0].replace(/\B(?=(\d{3})+$)/g," ")+(x[1]?","+x[1]:"")+m[3]:full;if(p<1)n._r=requestAnimationFrame(f)})}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;io.unobserve(t);t.classList.add("go");
 var b=t.querySelector("b");if(t.classList.contains("tile")&&b)count(b)})},{threshold:.4});
-var seen=new WeakSet();
-function watch(){document.querySelectorAll(".tile,.bars,.top3").forEach(function(e){if(!seen.has(e)){seen.add(e);io.observe(e)}})}
-document.documentElement.classList.add("an");watch();
+var seen=new WeakSet(),ready=false;
+function watch(){if(!ready)return;document.querySelectorAll(".tile,.bars,.top3").forEach(function(e){if(!seen.has(e)){seen.add(e);io.observe(e)}})}
+document.documentElement.classList.add("an");
+/* старт после плавного перехода между страницами */
+function go(){setTimeout(function(){ready=true;watch()},450)}
+go();
+addEventListener("pageshow",function(e){if(!e.persisted)return;ready=false;io.disconnect();seen=new WeakSet();document.querySelectorAll(".go").forEach(function(n){n.classList.remove("go")});go()});
 new MutationObserver(function(ms){if(ms.some(function(m){return [].some.call(m.addedNodes,function(n){return n.nodeType==1})})){prep(document);watch()}}).observe(document.getElementById("feed"),{childList:true,subtree:true});
 })();
 </script>
