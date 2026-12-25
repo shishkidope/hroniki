@@ -273,7 +273,7 @@ r.querySelectorAll(".bars").forEach(function(g){var c=[].slice.call(g.children),
 r.querySelectorAll(".top3 li").forEach(function(l){l.style.transitionDelay=[].indexOf.call(l.parentNode.children,l)*110+"ms"});
 }
 prep(document);
-if(still||!window.IntersectionObserver)return;
+if(!window.IntersectionObserver)return;
 function count(n){var full=n._t||(n._t=n.textContent),m=full.match(/^([+\u2212-]?)(\d[\d\s]*(?:,\d+)?)(.*)$/);if(!m)return;
 var dec=(m[2].split(",")[1]||"").length,to=parseFloat(m[2].replace(/\s/g,"").replace(",",".")),t0;
 cancelAnimationFrame(n._r);
