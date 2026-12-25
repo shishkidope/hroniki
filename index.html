@@ -176,7 +176,7 @@ var PAL=[["#1d4e5f","#0b1a24"],["#c4622d","#3a1a1a"],["#4b3a7a","#1a1530"],["#a0
 var ID=0;var DATA={games:[],movies:[],anime:[]};var MN=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];function fmt(s){var p=s.split("-");return p.length==3?p[2]+"."+p[1]+"."+p[0]:p.length==2?MN[+p[1]-1]+" "+p[0]:s}
 var real=false;
 function init(D,isReal){real=!!isReal;DATA=D;ID=0;["games","movies","anime"].forEach(function(k){DATA[k]=DATA[k]||[];DATA[k].forEach(function(x){x.id=++ID;x.k=k;x.ts=x.ts||x.id;x.ds=x.ds||((x.l&&x.l!=x.d)?[x.l,x.d]:[x.d]);if(!x.c)x.c=PAL[x.id%PAL.length];sync(x)})});route()}
-var tab="home",el=function(i){return document.getElementById(i)},editing=null,delArm=false,dlgCover=null;
+var tab=TABS.some(function(t){return t[0]==location.hash.slice(1)})?location.hash.slice(1):"home",el=function(i){return document.getElementById(i)},editing=null,delArm=false,dlgCover=null;
 function sync(x){x.ds=x.ds.filter(function(d,i,a){return d&&a.indexOf(d)==i}).sort().reverse();x.l=x.ds[0]||"";x.d=x.ds[x.ds.length-1]||""}
 function dRow(v){var w=document.createElement("div");w.className="dr";w.innerHTML='<input type="'+(!v||v.length==10?"date":"text")+'" placeholder="ГГГГ-ММ"><button type="button" class="chip" aria-label="Убрать дату">✕</button>';w.firstChild.value=v||today();w.lastChild.onclick=function(){if(el("e_ds").children.length>1)w.remove()};el("e_ds").appendChild(w)}
 function getDs(){return [].map.call(el("e_ds").querySelectorAll("input"),function(i){return i.value}).filter(function(v){return /^\d{4}(-\d\d){0,2}$/.test(v)})}
