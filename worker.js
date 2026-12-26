@@ -130,11 +130,12 @@ async function ach(req, env, url, out) {
 
   // список ачивок
   const list = await all('SELECT * FROM ach ORDER BY rowid');
-  const grants = await all('SELECT g.ach, g.uid, g.login, u.id AS seen FROM grants g LEFT JOIN users u ON u.id = g.uid');
+  const grants = await all('SELECT g.ach, g.uid, g.login, g.at, u.id AS seen FROM grants g LEFT JOIN users u ON u.id = g.uid');
   const total = (await db.prepare('SELECT COUNT(*) AS n FROM users').first()).n;
   return out({ me, owner, list: list.map(a => {
     const h = grants.filter(g => g.ach === a.id);
-    const o = { ...a, mine: !!me && h.some(g => g.uid === me.id), pct: total ? Math.round(h.filter(g => g.seen).length * 100 / total) : 0 };
+    const my = me && h.find(g => g.uid === me.id);
+    const o = { ...a, mine: !!my, at: my ? my.at : null, pct: total ? Math.round(h.filter(g => g.seen).length * 100 / total) : 0 };
     if (owner) o.holders = h.map(g => ({ uid: g.uid, login: g.login }));
     else if (!h.length) { o.descr = null; if (a.secret) { o.name = null; o.icon = '🔒'; o.img = ''; } }
     return o;
