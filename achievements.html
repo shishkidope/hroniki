@@ -127,7 +127,7 @@ const i=badge(a,hide,R[a[3]][1]);d.append(i,t);return d}
 function icon(a,lock){const b=el("button","ic"+(lock?" lock":""));b.style.setProperty("--r",R[a[3]][1]);const hide=a[5]&&a.shut;
 b.append(card(a,false).querySelector(".i"));b.setAttribute("aria-label",hide?"Секретная ачивка":a[1]);
 b.onclick=()=>$("#info").replaceChildren(card(a,lock,true));return b}
-let ac;
+let ac,timer;
 function ding(r){try{ac=ac||new AudioContext();ac.resume();const t0=ac.currentTime+.02;
 const tone=(f,at,len,vol,type,brass)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+at;o.type=type||"sine";o.frequency.value=f;let out=o;
 if(brass){const q=ac.createBiquadFilter();q.type="lowpass";q.frequency.setValueAtTime(f,t);q.frequency.linearRampToValueAtTime(f*7,t+.07);q.frequency.exponentialRampToValueAtTime(f*3,t+len);o.connect(q);out=q;o.detune.value=brass}
