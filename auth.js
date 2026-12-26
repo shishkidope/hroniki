@@ -1,5 +1,6 @@
 // Вход через Twitch на всех страницах
 (function(){
+if(new URLSearchParams(location.search).has("obs"))return;
 var CID="jzr9sz8wky4a5p92owgcswdnsiujyg",BACK="https://shishkidope.github.io/hroniki/",API="https://hroniki-opros.ilyav97.workers.dev";
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 var h=new URLSearchParams(location.hash.slice(1));
