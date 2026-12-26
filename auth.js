@@ -17,6 +17,14 @@ var spin=null,turned=0;
 addEventListener("pointerdown",function(e){spin=e.target.closest&&e.target.closest(".box")?e.clientX:null},true);
 addEventListener("pointermove",function(e){if(spin===null)return;turned+=Math.abs(e.clientX-spin)*.8;spin=e.clientX;if(turned>=1080)achEvent("spin")},true);
 ["pointerup","pointercancel"].forEach(function(n){addEventListener(n,function(){spin=null},true)});
+// Археолог: долистал вкладку «Игры» до последней карточки (без поиска)
+addEventListener("scroll",function(){if(location.hash!=="#games")return;var q=document.querySelector("input[type=search],input[placeholder^='Поиск']");if(q&&q.value)return;
+var c=document.querySelectorAll(".box"),l=c[c.length-1];if(l&&l.getBoundingClientRect().top<innerHeight)achEvent("archive")},{passive:true});
+// Летописец: открыл итоги всех годов
+if(/itogi/.test(location.pathname)){var years=function(){return Array.prototype.filter.call(document.querySelectorAll("button"),function(b){return /^20\d\d$/.test(b.textContent.trim())})};
+var seen=function(y){var a;try{a=JSON.parse(get("ach_years"))||[]}catch(e){a=[]}if(y&&a.indexOf(y)<0){a.push(y);set("ach_years",JSON.stringify(a))}var all=years();if(all.length&&all.every(function(b){return a.indexOf(b.textContent.trim())>=0}))achEvent("years")};
+addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&/^20\d\d$/.test(b.textContent.trim()))seen(b.textContent.trim())},true);
+addEventListener("load",function(){setTimeout(function(){var s=years().filter(function(b){return b.getAttribute("aria-selected")==="true"||b.getAttribute("aria-pressed")==="true"||/\b(on|active|sel|pri)\b/.test(b.className)})[0];if(s)seen(s.textContent.trim())},800)})}
 addEventListener("DOMContentLoaded",async function(){
 var box=document.createElement("div");box.id="user";box.style.cssText="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px 0;min-height:40px;max-width:840px;margin:0 auto;box-sizing:border-box";
 var btn=document.createElement("button");btn.textContent="Войти через Twitch";btn.style.cssText="font:inherit;font-size:14px;padding:5px 12px;border-radius:8px;border:1px solid #9146ff;background:#9146ff;color:#fff;cursor:pointer";

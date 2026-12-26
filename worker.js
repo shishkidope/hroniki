@@ -35,7 +35,14 @@ async function setup(db) {
     'CREATE TABLE IF NOT EXISTS grants (ach TEXT, uid TEXT, login TEXT, batch TEXT, at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (ach, uid))',
     'CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, ach TEXT, login TEXT, batch TEXT)'
   ].map(q => db.prepare(q)));
-  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) return;
+  // новые авто-ачивки добавляются один раз: удалённые не вернутся
+  await db.prepare('CREATE TABLE IF NOT EXISTS seeds (k TEXT PRIMARY KEY)').run();
+  const add = async () => {
+    if (!(await db.prepare("INSERT OR IGNORE INTO seeds VALUES ('v2')").run()).meta.changes) return;
+    await db.batch([['archive', 'Археолог', 'Долистал архив игр до самой первой записи', '🏺'], ['years', 'Летописец', 'Заглянул в итоги всех годов', '📜']]
+      .map(([k, n, d, i]) => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,1,0,0,?1,?4,'')").bind(k, n, d, i)));
+  };
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) return add();
   const A = [
     ['mecenat', 'Меценат', 'Выкупил игру на ауке', 3, '', '💰'],
     ['platina', 'Платиновый зритель', 'Был на получении платины', 3, '', '🏆'],
@@ -48,6 +55,7 @@ async function setup(db) {
       [k + '32', name, `Прошёл ${what} опрос на 32 лота`, 1, k + '32', icon],
       [k + 'all', name, `Прошёл общий ${what} опрос на все лоты`, 3, k + 'all', icon]);
   await db.batch(A.map(a => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,?4,0,0,?5,?6,'')").bind(...a)));
+  await add();
 }
 
 // выдача: в ленту для OBS попадают только новые
@@ -85,7 +93,7 @@ async function ach(req, env, url, out) {
     if (!me) return out({ error: 'auth' }, 401);
     if (path === '/ach/event') {
       await db.prepare('INSERT OR REPLACE INTO users VALUES (?1,?2)').bind(me.id, me.login).run();
-      let key = ['login', 'playlist', 'spin'].includes(b.type) ? b.type : null;
+      let key = ['login', 'playlist', 'spin', 'archive', 'years'].includes(b.type) ? b.type : null;
       if (b.type === 'opros' && ['g', 'v'].includes(b.k)) {
         if (b.n === 16 || b.n === 32) key = b.k + b.n;
         else if (b.n === 0 && b.y === 'all') key = b.k + 'all';
