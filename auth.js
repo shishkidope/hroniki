@@ -1,6 +1,8 @@
 // Вход через Twitch на всех страницах
 (function(){
 if(new URLSearchParams(location.search).has("obs"))return;
+// место под вход занимаем сразу, чтобы меню не прыгало
+var st=document.createElement("style");st.textContent="body{padding-top:calc(50px + env(safe-area-inset-top,0px))!important;position:relative}#user{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;height:50px;z-index:5}";document.head.appendChild(st);
 var CID="jzr9sz8wky4a5p92owgcswdnsiujyg",BACK="https://shishkidope.github.io/hroniki/",API="https://hroniki-opros.ilyav97.workers.dev";
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 var h=new URLSearchParams(location.hash.slice(1));
