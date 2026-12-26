@@ -5,6 +5,18 @@ var CID="jzr9sz8wky4a5p92owgcswdnsiujyg",BACK="https://shishkidope.github.io/hro
 var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 var h=new URLSearchParams(location.hash.slice(1));
 if(h.get("access_token")){set("ach_token",h.get("access_token"));var to=get("ach_back")||"achievements.html";set("ach_back",null);history.replaceState(null,"",location.pathname);location.replace(to)}
+var sent={},pend=function(){try{return JSON.parse(get("ach_pend"))||[]}catch(e){return []}};
+var post=function(b){var t=get("ach_token");if(!t){set("ach_pend",JSON.stringify(pend().filter(function(x){return JSON.stringify(x)!=JSON.stringify(b)}).concat([b])));return}
+var k=JSON.stringify(b);if(sent[k])return;sent[k]=1;
+fetch(API+"/ach/event",{method:"POST",keepalive:true,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:k}).then(function(r){if(!r.ok)delete sent[k]}).catch(function(){delete sent[k]})};
+window.achEvent=function(type,x){post(Object.assign({type:type},x))};
+// плейлист под игрой
+["click","auxclick"].forEach(function(n){addEventListener(n,function(e){if(e.target.closest&&e.target.closest(".cl a"))achEvent("playlist")},true)});
+// стилбокс: три оборота (поворот = сдвиг * 0.8)
+var spin=null,turned=0;
+addEventListener("pointerdown",function(e){spin=e.target.closest&&e.target.closest(".box")?e.clientX:null},true);
+addEventListener("pointermove",function(e){if(spin===null)return;turned+=Math.abs(e.clientX-spin)*.8;spin=e.clientX;if(turned>=1080)achEvent("spin")},true);
+["pointerup","pointercancel"].forEach(function(n){addEventListener(n,function(){spin=null},true)});
 addEventListener("DOMContentLoaded",async function(){
 var box=document.createElement("div");box.id="user";box.style.cssText="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px 0;min-height:40px;max-width:840px;margin:0 auto;box-sizing:border-box";
 var btn=document.createElement("button");btn.textContent="Войти через Twitch";btn.style.cssText="font:inherit;font-size:14px;padding:5px 12px;border-radius:8px;border:1px solid #9146ff;background:#9146ff;color:#fff;cursor:pointer";
@@ -18,5 +30,5 @@ if(!me)return;
 var av=document.createElement("img");av.src=me.profile_image_url;av.alt="";av.style.cssText="width:30px;height:30px;border-radius:50%";
 var nm=document.createElement("span");nm.textContent=me.display_name;
 btn.textContent="Выйти";btn.style.background="transparent";btn.style.color="inherit";box.prepend(av,nm);
-fetch(API+"/ach/event",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({type:"login"})}).catch(function(){})});
+post({type:"login"});pend().forEach(post);set("ach_pend",null)});
 })();
