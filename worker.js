@@ -128,6 +128,12 @@ async function ach(req, env, url, out) {
     return out({ error: 'path' }, 404);
   }
 
+  // свои ачивки для всплывашки на сайте
+  if (path === '/ach/mine') {
+    if (!me) return out({ error: 'auth' }, 401);
+    return out({ uid: me.id, list: await all('SELECT a.id, a.name, a.rarity, a.icon, a.img, g.at FROM grants g JOIN ach a ON a.id = g.ach WHERE g.uid = ?1 ORDER BY g.at', me.id) });
+  }
+
   // список ачивок
   const list = await all('SELECT * FROM ach ORDER BY rowid');
   const grants = await all('SELECT g.ach, g.uid, g.login, g.at, u.id AS seen FROM grants g LEFT JOIN users u ON u.id = g.uid');

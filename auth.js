@@ -8,7 +8,22 @@ if(h.get("access_token")){set("ach_token",h.get("access_token"));var to=get("ach
 var sent={},pend=function(){try{return JSON.parse(get("ach_pend"))||[]}catch(e){return []}};
 var post=function(b){var t=get("ach_token");if(!t){set("ach_pend",JSON.stringify(pend().filter(function(x){return JSON.stringify(x)!=JSON.stringify(b)}).concat([b])));return}
 var k=JSON.stringify(b);if(sent[k])return;sent[k]=1;
-fetch(API+"/ach/event",{method:"POST",keepalive:true,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:k}).then(function(r){if(!r.ok)delete sent[k]}).catch(function(){delete sent[k]})};
+fetch(API+"/ach/event",{method:"POST",keepalive:true,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:k}).then(function(r){if(!r.ok)delete sent[k];else check()}).catch(function(){delete sent[k]})};
+// всплывашка на сайте
+var queue=[],showing=false,checking=false;
+var next=function(){if(showing||!queue.length||!document.body)return;showing=true;var a=queue.shift(),r=[["Обычная","#8b93a7"],["Редкая","#4a9dff"],["Эпическая","#9b7bff"],["Легендарная","#ffc83d"]][a.rarity]||["","#8b93a7"];
+var d=document.createElement("a");d.href="achievements.html";d.setAttribute("role","status");
+d.style.cssText="position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:#12161f;color:#eef0f5;text-decoration:none;box-shadow:0 8px 30px #000a;border:3px solid "+r[1]+";transform:translateY(150%);transition:transform .4s";
+var i=document.createElement(a.img?"img":"span");if(a.img){i.src=a.img;i.alt=""}else i.textContent=a.icon;i.style.cssText="width:48px;height:48px;border-radius:10px;object-fit:cover;font-size:36px;line-height:48px;text-align:center;flex:none";
+var t=document.createElement("span"),h=document.createElement("small"),n=document.createElement("b");h.textContent="Получено достижение · "+r[0];h.style.cssText="display:block;color:"+r[1];n.textContent=a.name;t.append(h,n);d.append(i,t);document.body.append(d);
+requestAnimationFrame(function(){requestAnimationFrame(function(){d.style.transform="none"})});
+setTimeout(function(){d.style.transform="translateY(150%)";setTimeout(function(){d.remove();showing=false;next()},500)},6000)};
+var check=function(){var t=get("ach_token");if(!t||checking||document.hidden)return;checking=true;
+fetch(API+"/ach/mine",{headers:{Authorization:"Bearer "+t}}).then(function(r){return r.ok?r.json():null}).then(function(d){checking=false;if(!d)return;
+var key="ach_seen_"+d.uid,seen=null;try{seen=JSON.parse(get(key))}catch(e){}
+d.list.forEach(function(a){var fresh=seen?seen.indexOf(a.id+a.at)<0:Date.now()-Date.parse(a.at.replace(" ","T")+"Z")<300000;if(fresh)queue.push(a)});
+set(key,JSON.stringify(d.list.map(function(a){return a.id+a.at})));next()}).catch(function(){checking=false})};
+setInterval(check,30000);addEventListener("visibilitychange",check);addEventListener("DOMContentLoaded",check);
 window.achEvent=function(type,x){post(Object.assign({type:type},x))};
 // плейлист под игрой
 ["click","auxclick"].forEach(function(n){addEventListener(n,function(e){if(e.target.closest&&e.target.closest(".cl a"))achEvent("playlist")},true)});
