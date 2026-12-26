@@ -5,7 +5,7 @@ var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 var h=new URLSearchParams(location.hash.slice(1));
 if(h.get("access_token")){set("ach_token",h.get("access_token"));var to=get("ach_back")||"achievements.html";set("ach_back",null);history.replaceState(null,"",location.pathname);location.replace(to)}
 addEventListener("DOMContentLoaded",async function(){
-var box=document.createElement("div");box.id="user";box.style.cssText="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px 0;min-height:40px";
+var box=document.createElement("div");box.id="user";box.style.cssText="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px 0;min-height:40px;max-width:840px;margin:0 auto;box-sizing:border-box";
 var btn=document.createElement("button");btn.textContent="Войти через Twitch";btn.style.cssText="font:inherit;font-size:14px;padding:5px 12px;border-radius:8px;border:1px solid #9146ff;background:#9146ff;color:#fff;cursor:pointer";
 box.append(btn);document.body.prepend(box);
 var token=get("ach_token"),me=null;
