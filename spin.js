@@ -1,28 +1,28 @@
-// Инерция и увеличение боксов. Отдаём старым обработчикам «виртуальный» палец.
+// Кручение боксов с инерцией и увеличение по нажатию
 (function(){
-var s=null,raf=0;
-var speed=function(q,now){var r=q.filter(function(p){return now-p[0]<120});if(r.length<2)return 0;return (r[r.length-1][1]-r[0][1])/Math.max(16,r[r.length-1][0]-r[0][0])*16.7};
-var send=function(t){s.el.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:s.id,clientX:s.x0+s.total,clientY:s.y}))};
-var finish=function(){cancelAnimationFrame(raf);if(s){send("pointerup");s=null}};
-var coast=function(){var a=s.total*.8,home=360*Math.round(a/360);a+=s.v;s.v*=.992;
-if(Math.abs(s.v)<1.2)a+=(home-a)*.018*(1-Math.abs(s.v)/1.2);
-if(Math.abs(s.v)<.05&&Math.abs(home-a)<.3){s.total=home/.8;send("pointermove");return finish()}
-s.total=a/.8;send("pointermove");raf=requestAnimationFrame(coast)};
-addEventListener("pointerdown",function(e){if(!e.isTrusted)return;var el=e.target.closest&&e.target.closest(".box");if(!el){finish();return}
-if(e.pointerType==="mouse"&&e.button!==0){e.stopImmediatePropagation();return}
-if(s&&s.el===el){cancelAnimationFrame(raf);e.stopImmediatePropagation();s.old=s.v;try{el.setPointerCapture(e.pointerId)}catch(x){}}
-else{finish();s={el:el,id:e.pointerId,x0:e.clientX,y:e.clientY,total:0,old:0}}
-s.real=e.pointerId;s.down=true;s.x=e.clientX;s.v=0;s.moved=false;s.q=[[e.timeStamp,e.clientX]]},true);
-addEventListener("pointermove",function(e){if(!e.isTrusted||!s)return;
-if(!s.down){e.stopImmediatePropagation();return}
-if(e.pointerId!==s.real)return;
-if(e.pointerType==="mouse"&&!(e.buttons&1)){release(e,false);return}var d=e.clientX-s.x;if(!s.moved&&Math.abs(d)<5)return;e.stopImmediatePropagation();
-s.moved=true;s.x=e.clientX;s.total+=d;s.q.push([e.timeStamp,e.clientX]);if(s.q.length>40)s.q.shift();send("pointermove")},true);
-var release=function(e,canTap){e.stopImmediatePropagation();s.down=false;
-if(!s.moved){var el=s.el,tap=canTap&&!s.old;finish();if(tap)setTimeout(function(){zoom(el)});return}
-s.v=Math.max(-40,Math.min(40,speed(s.q,e.timeStamp)*1.3));if(s.v*s.old>0)s.v=Math.max(-60,Math.min(60,s.v+s.old));coast()};
-var up=function(e){if(!e.isTrusted||!s||!s.down||e.pointerId!==s.real)return;release(e,e.type==="pointerup")};
-addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
+window.boxSpin=function(e,box,rest,paint,end){
+if(e.pointerType==="mouse"&&e.button!==0)return;
+var s=box.__sp||(box.__sp={a:rest,v:0});cancelAnimationFrame(s.raf);if(s.off)s.off();
+var old=s.v,id=e.pointerId,x=e.clientX,moved=false,q=[[e.timeStamp,x]];s.v=0;
+try{box.setPointerCapture(id)}catch(err){}
+var done=function(){s.a=rest;s.v=0;paint(rest);end()};
+var coast=function(){if(!box.isConnected)return done();
+var home=rest+360*Math.round((s.a-rest)/360);s.a+=s.v;s.v*=.992;
+if(Math.abs(s.v)<1.2)s.a+=(home-s.a)*.018*(1-Math.abs(s.v)/1.2);
+if(Math.abs(s.v)<.05&&Math.abs(home-s.a)<.3)return done();
+paint(s.a);s.raf=requestAnimationFrame(coast)};
+var move=function(ev){if(ev.pointerId!==id)return;
+if(ev.pointerType==="mouse"&&!(ev.buttons&1))return up(ev);
+if(!moved&&Math.abs(ev.clientX-x)<5)return;
+moved=true;s.a+=(ev.clientX-x)*.8;x=ev.clientX;q.push([ev.timeStamp,x]);if(q.length>40)q.shift();paint(s.a)};
+var up=function(ev){if(ev.pointerId!==id)return;s.off();
+if(!moved){var tap=ev.type==="pointerup"&&!old;done();if(tap)setTimeout(function(){zoom(box)});return}
+var r=q.filter(function(p){return ev.timeStamp-p[0]<120});
+var v=r.length<2?0:(r[r.length-1][1]-r[0][1])/Math.max(16,r[r.length-1][0]-r[0][0])*16.7*1.3;
+v=Math.max(-40,Math.min(40,v));if(v*old>0)v=Math.max(-60,Math.min(60,v+old));s.v=v;coast()};
+var ev=["pointerup","pointercancel","lostpointercapture"];
+s.off=function(){box.removeEventListener("pointermove",move);ev.forEach(function(t){box.removeEventListener(t,up)});s.off=null};
+box.addEventListener("pointermove",move);ev.forEach(function(t){box.addEventListener(t,up)})};
 addEventListener("dragstart",function(e){if(e.target.closest&&e.target.closest(".box"))e.preventDefault()},true);
 // увеличение: копия карточки внутри ленты, чтобы работали те же рельеф и блик
 function zoom(el){var cv=el.closest(".cv"),feed=document.getElementById("feed");if(!cv||!feed||/opros/.test(location.pathname)||el.closest("#zoom"))return;
