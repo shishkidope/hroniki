@@ -94,6 +94,8 @@ h3{font-size:14px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .tile .i{width:72px;height:72px}.tile b{font-size:13px;line-height:1.25}.tile small{color:var(--r);font-size:11px}
 .tile[aria-expanded=true]{box-shadow:0 0 0 3px var(--r)}
 .det{margin-top:10px;border:2px solid var(--r);border-radius:10px;padding:10px 12px}.det small{display:block;color:var(--muted)}
+#zoom{position:fixed;inset:0;z-index:999;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+#zoom .i{width:min(60vw,280px);height:min(60vw,280px)}
 </style><style>html{overflow-y:scroll;scrollbar-gutter:stable}</style><style>:root{--on-accent:#12101c}h1{letter-spacing:.5px}</style></head><body><main>
 <h1>ХРОНИКИ</h1>
 <div class="sub"><span>архив контента с канала shishki</span><div class="soc"><a href="https://t.me/shishkistreamoff" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram" style="--b:#26a5e4"><svg viewBox="19 19 466 466"><path d="M446.7 98.6l-67.6 318.8c-5.1 22.5-18.4 28.1-37.3 17.5l-103-75.9-49.7 47.8c-5.5 5.5-10.1 10.1-20.7 10.1l7.4-104.9 190.9-172.5c8.3-7.4-1.8-11.5-12.9-4.1L117.8 284 16.2 252.2c-22.1-6.9-22.5-22.1 4.6-32.7L418.2 66.4c18.4-6.9 34.5 4.1 28.5 32.2z"/></svg></a><a href="https://www.twitch.tv/shishki" target="_blank" rel="noopener" aria-label="Twitch" title="Twitch" style="--b:#9146ff"><svg viewBox="-0.4 -0.6 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></a><a href="https://www.youtube.com/@shishkiRISING" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube" style="--b:#ff0000"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a><a href="https://vk.ru/shishkistreamoff" target="_blank" rel="noopener" aria-label="ВКонтакте" title="ВКонтакте" style="--b:#0077ff"><svg viewBox="0 0 24 24"><path d="m9.489.004.729-.003h3.564l.73.003.914.01.433.007.418.011.403.014.388.016.374.021.36.025.345.03.333.033c1.74.196 2.933.616 3.833 1.516.9.9 1.32 2.092 1.516 3.833l.034.333.029.346.025.36.02.373.025.588.012.41.013.644.009.915.004.98-.001 3.313-.003.73-.01.914-.007.433-.011.418-.014.403-.016.388-.021.374-.025.36-.03.345-.033.333c-.196 1.74-.616 2.933-1.516 3.833-.9.9-2.092 1.32-3.833 1.516l-.333.034-.346.029-.36.025-.373.02-.588.025-.41.012-.644.013-.915.009-.98.004-3.313-.001-.73-.003-.914-.01-.433-.007-.418-.011-.403-.014-.388-.016-.374-.021-.36-.025-.345-.03-.333-.033c-1.74-.196-2.933-.616-3.833-1.516-.9-.9-1.32-2.092-1.516-3.833l-.034-.333-.029-.346-.025-.36-.02-.373-.025-.588-.012-.41-.013-.644-.009-.915-.004-.98.001-3.313.003-.73.01-.914.007-.433.011-.418.014-.403.016-.388.021-.374.025-.36.03-.345.033-.333c.196-1.74.616-2.933 1.516-3.833.9-.9 2.092-1.32 3.833-1.516l.333-.034.346-.029.36-.025.373-.02.588-.025.41-.012.644-.013.915-.009ZM6.79 7.3H4.05c.13 6.24 3.25 9.99 8.72 9.99h.31v-3.57c2.01.2 3.53 1.67 4.14 3.57h2.84c-.78-2.84-2.83-4.41-4.11-5.01 1.28-.74 3.08-2.54 3.51-4.98h-2.58c-.56 1.98-2.22 3.78-3.8 3.95V7.3H10.5v6.92c-1.6-.4-3.62-2.34-3.71-6.92Z"/></svg></a></div></div>
@@ -126,11 +128,12 @@ h3{font-size:14px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 const R=[["Обычная","#8b93a7"],["Редкая","#4a9dff"],["Эпическая","#9b7bff"],["Легендарная","#ffc83d"]];
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-function badge(a,hide,col){const i=el("div","i"),c=el("canvas");c.width=c.height=144;c.b={a,hide,col,ang:28,x:null};i.append(c);let moved=false;
-i.onpointerdown=e=>{c.b.x=e.clientX;moved=false;i.setPointerCapture(e.pointerId)};
-i.onpointermove=e=>{if(c.b.x==null)return;const d=e.clientX-c.b.x;if(Math.abs(d)>4)moved=true;if(moved){c.b.ang+=d*1.5;c.b.x=e.clientX}};
-i.onpointerup=i.onpointercancel=()=>c.b.x=null;
-i.onclick=e=>{e.stopPropagation();if(!moved&&i.parentNode.onclick)i.parentNode.onclick();moved=false};return i}
+function badge(a,hide,col){const i=el("div","i"),c=el("canvas");c.width=c.height=144;c.b={a,hide,col,ang:28,x:null,v:0};i.append(c);let moved=false;
+i.onpointerdown=e=>{c.b.old=c.b.v;c.b.v=0;c.b.x=e.clientX;moved=false;i.setPointerCapture(e.pointerId)};
+i.onpointermove=e=>{if(c.b.x==null)return;const d=e.clientX-c.b.x;if(Math.abs(d)>4)moved=true;if(moved){c.b.ang+=d*1.5;c.b.v=Math.max(-40,Math.min(40,d*1.5));c.b.t=e.timeStamp;c.b.x=e.clientX}};
+i.onpointerup=i.onpointercancel=e=>{const b=c.b;b.x=null;if(!moved||e.timeStamp-b.t>100)b.v=0;else if(b.v*b.old>0)b.v=Math.max(-60,Math.min(60,b.v+b.old))};
+i.onclick=e=>{e.stopPropagation();if(!moved&&!i.closest("#zoom"))zoom(a,hide,col);moved=false};return i}
+function zoom(a,hide,col){const z=el("div"),i=badge(a,hide,col),b=el("button",0,"Закрыть");z.id="zoom";i.querySelector("canvas").width=i.querySelector("canvas").height=432;const close=()=>z.remove();b.onclick=close;z.onclick=e=>{if(e.target===z)close();e.stopPropagation()};onkeydown=e=>{if(e.key=="Escape")close()};z.append(i,b);document.body.append(z)}
 function card(a,lock,full){const d=el("div","a"+(lock?" lock":""));d.style.setProperty("--r",R[a[3]][1]);const t=el("div","t"),shut=a.shut,hide=shut&&a[5];
 t.append(el("b",0,hide?"Секретная ачивка":a[1]),el("small",0,R[a[3]][0]),el("small",0,shut?"Условие откроется, когда кто-то получит":a[2]));
 if(!shut)t.append(el("small",0,"Есть у "+a.pct+"% зрителей"));
@@ -221,7 +224,7 @@ try{if(token&&!(await api("/ach")).me)out();if(token){await api("/ach/event",{ty
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-const S=144,ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setSize(S,S,false);
+const S=432,ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.setSize(S,S,false);
 const sc=new THREE.Scene();sc.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),.04).texture;
 const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-2,3,4);sc.add(key);
 const cam=new THREE.PerspectiveCamera(24,1,.1,50);cam.position.z=5.6;
@@ -244,12 +247,12 @@ const em=document.createElement("canvas");em.width=em.height=160;const q=em.getC
 if(b.a[6]&&!b.hide){const im=new Image();im.onload=()=>{const z=Math.max(512/im.width,512/im.height);g.drawImage(im,(512-im.width*z)/2,(512-im.height*z)/2,im.width*z,im.height*z);relief()};im.src=b.a[6]}
 cache.set(k,t);return t}
 function frame(now){for(const c of document.querySelectorAll(".i canvas")){const b=c.b;if(!c.offsetParent)continue;
-if(b.x==null&&b.ang!=28){const d=((28-b.ang)%360+540)%360-180;b.ang=Math.abs(d)<.3?28:b.ang+d*.12}
+if(b.x==null&&(b.v||b.ang!=28)){const home=28+360*Math.round((b.ang-28)/360);b.ang+=b.v;b.v*=.992;if(Math.abs(b.v)<1.2)b.ang+=(home-b.ang)*.018*(1-Math.abs(b.v)/1.2);if(Math.abs(b.v)<.05&&Math.abs(home-b.ang)<.3){b.ang=28;b.v=0}}
 const t=textures(b),k=b.ang+"|"+t.v;
 if(c.k!==k){cap.map=cap.emissiveMap=t.map;cap.bumpMap=t.bump;cap.bumpScale=6;cap.needsUpdate=true;side.color.set(b.col);mesh.rotation.y=b.ang*Math.PI/180;ren.render(sc,cam);
 c.o=c.o||document.createElement("canvas");c.o.width=c.o.height=S;c.o.getContext("2d").drawImage(ren.domElement,0,0);c.k=k}
-const g=c.getContext("2d");g.globalCompositeOperation="source-over";g.clearRect(0,0,S,S);g.drawImage(c.o,0,0);
-const p=(now%4000)/1800;if(p<1&&!c.closest(".lock")){const x=-S+p*S*3,gr=g.createLinearGradient(x-30,0,x+30,30);gr.addColorStop(0,"#fff0");gr.addColorStop(.5,"#fff8");gr.addColorStop(1,"#fff0");g.globalCompositeOperation="source-atop";g.fillStyle=gr;g.fillRect(0,0,S,S)}}
+const g=c.getContext("2d");g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation="source-over";g.clearRect(0,0,c.width,c.height);g.setTransform(1,0,0,1,0,0);g.drawImage(c.o,0,0,c.width,c.height);g.setTransform(c.width/144,0,0,c.width/144,0,0);
+const G=144,p=(now%4000)/1800;if(p<1&&!c.closest(".lock")){const x=-G+p*G*3,gr=g.createLinearGradient(x-30,0,x+30,30);gr.addColorStop(0,"#fff0");gr.addColorStop(.5,"#fff8");gr.addColorStop(1,"#fff0");g.globalCompositeOperation="source-atop";g.fillStyle=gr;g.fillRect(0,0,G,G)}}
 requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script>
