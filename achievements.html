@@ -129,8 +129,8 @@ const R=[["Обычная","#8b93a7"],["Редкая","#4a9dff"],["Эпичес�
 const $=s=>document.querySelector(s);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function badge(a,hide,col){const i=el("div","i"),c=el("canvas");c.width=c.height=144;c.b={a,hide,col,ang:28,x:null,v:0};i.append(c);let moved=false;
-i.onpointerdown=e=>{c.b.old=c.b.v;c.b.v=0;c.b.x=e.clientX;moved=false;c.b.q=[[e.timeStamp,e.clientX]];i.setPointerCapture(e.pointerId)};
-i.onpointermove=e=>{if(c.b.x==null)return;const d=e.clientX-c.b.x;if(Math.abs(d)>4)moved=true;if(moved){c.b.ang+=d*1.5;c.b.q.push([e.timeStamp,e.clientX]);if(c.b.q.length>40)c.b.q.shift();c.b.x=e.clientX}};
+i.onpointerdown=e=>{if(e.pointerType=="mouse"&&e.button!==0)return;c.b.old=c.b.v;c.b.v=0;c.b.x=e.clientX;moved=false;c.b.q=[[e.timeStamp,e.clientX]];i.setPointerCapture(e.pointerId)};
+i.onpointermove=e=>{if(c.b.x==null)return;if(e.pointerType=="mouse"&&!(e.buttons&1)){i.onpointerup(e);return}const d=e.clientX-c.b.x;if(Math.abs(d)>4)moved=true;if(moved){c.b.ang+=d*1.5;c.b.q.push([e.timeStamp,e.clientX]);if(c.b.q.length>40)c.b.q.shift();c.b.x=e.clientX}};
 i.onpointerup=i.onpointercancel=e=>{const b=c.b;b.x=null;const r=(b.q||[]).filter(p=>e.timeStamp-p[0]<120);b.v=!moved||r.length<2?0:Math.max(-40,Math.min(40,(r[r.length-1][1]-r[0][1])/Math.max(16,r[r.length-1][0]-r[0][0])*16.7*2));if(b.v*b.old>0)b.v=Math.max(-60,Math.min(60,b.v+b.old))};
 i.onclick=e=>{e.stopPropagation();if(!moved&&!i.closest("#zoom"))zoom(a,hide,col);moved=false};return i}
 function zoom(a,hide,col){const z=el("div"),i=badge(a,hide,col),b=el("button",0,"Закрыть");z.id="zoom";i.querySelector("canvas").width=i.querySelector("canvas").height=432;const close=()=>z.remove();b.onclick=close;z.onclick=e=>{if(e.target===z)close();e.stopPropagation()};onkeydown=e=>{if(e.key=="Escape")close()};z.append(i,b);document.body.append(z);window.achEvent&&achEvent("zoom")}
