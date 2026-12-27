@@ -1,6 +1,7 @@
 // Инерция и увеличение боксов. Отдаём старым обработчикам «виртуальный» палец.
 (function(){
 var s=null,raf=0;
+var speed=function(q,now){var r=q.filter(function(p){return now-p[0]<120});if(r.length<2)return 0;return (r[r.length-1][1]-r[0][1])/Math.max(16,r[r.length-1][0]-r[0][0])*16.7};
 var send=function(t){s.el.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:s.id,clientX:s.x0+s.total,clientY:s.y}))};
 var finish=function(){cancelAnimationFrame(raf);if(s){send("pointerup");s=null}};
 var coast=function(){var a=s.total*.8,home=360*Math.round(a/360);a+=s.v;s.v*=.992;
@@ -10,14 +11,14 @@ s.total=a/.8;send("pointermove");raf=requestAnimationFrame(coast)};
 addEventListener("pointerdown",function(e){if(!e.isTrusted)return;var el=e.target.closest&&e.target.closest(".box");if(!el){finish();return}
 if(s&&s.el===el){cancelAnimationFrame(raf);e.stopImmediatePropagation();s.old=s.v;try{el.setPointerCapture(e.pointerId)}catch(x){}}
 else{finish();s={el:el,id:e.pointerId,x0:e.clientX,y:e.clientY,total:0,old:0}}
-s.real=e.pointerId;s.down=true;s.x=e.clientX;s.v=0;s.moved=false;s.t=e.timeStamp},true);
+s.real=e.pointerId;s.down=true;s.x=e.clientX;s.v=0;s.moved=false;s.q=[[e.timeStamp,e.clientX]]},true);
 addEventListener("pointermove",function(e){if(!e.isTrusted||!s)return;
 if(!s.down){if(s.el.contains(e.target))e.stopImmediatePropagation();return}
 if(e.pointerId!==s.real)return;var d=e.clientX-s.x;if(!s.moved&&Math.abs(d)<5)return;e.stopImmediatePropagation();
-s.moved=true;s.x=e.clientX;s.total+=d;s.v=Math.max(-40,Math.min(40,d*.8));s.t=e.timeStamp;send("pointermove")},true);
+s.moved=true;s.x=e.clientX;s.total+=d;s.q.push([e.timeStamp,e.clientX]);if(s.q.length>40)s.q.shift();send("pointermove")},true);
 var up=function(e){if(!e.isTrusted||!s||!s.down||e.pointerId!==s.real)return;e.stopImmediatePropagation();s.down=false;
 if(!s.moved){var el=s.el,tap=e.type==="pointerup"&&!s.old;finish();if(tap)setTimeout(function(){zoom(el)});return}
-if(e.timeStamp-s.t>100)s.v=0;else if(s.v*s.old>0)s.v=Math.max(-60,Math.min(60,s.v+s.old));coast()};
+s.v=Math.max(-40,Math.min(40,speed(s.q,e.timeStamp)*1.3));if(s.v*s.old>0)s.v=Math.max(-60,Math.min(60,s.v+s.old));coast()};
 addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
 // увеличение: копия карточки внутри ленты, чтобы работали те же рельеф и блик
 function zoom(el){var cv=el.closest(".cv"),feed=document.getElementById("feed");if(!cv||!feed||/opros/.test(location.pathname)||el.closest("#zoom"))return;
