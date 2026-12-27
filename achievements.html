@@ -176,11 +176,11 @@ if(view){const g=el("div","tiles"),info=el("div"),sorted=[...own,...uni].sort((x
 sorted.forEach(a=>{const t=el("button","tile");t.style.setProperty("--r",R[a[3]][1]);t.append(badge(a,false,R[a[3]][1]),el("b",0,a[1]),el("small",0,a[8]?"Уникальная":R[a[3]][0]));
 t.onclick=()=>{g.querySelectorAll(".tile").forEach(x=>x.setAttribute("aria-expanded",false));info.replaceChildren();if(open===a){open=null;return}open=a;t.setAttribute("aria-expanded",true);
 const d=el("div","det");d.style.setProperty("--r",R[a[3]][1]);d.append(el("b",0,a[1]),el("small",0,a[2]),el("small",0,"Есть у "+a.pct+"% зрителей"));if(a.at)d.append(el("small",0,when(a.at)));info.append(d);d.scrollIntoView({block:"nearest",behavior:"smooth"})};g.append(t)});
-box.append(el("div","nick",me.login),g,info);return}
+box.append(el("div","nick",me.login),g,info)}
 const group=(title,list,lock)=>{if(!list.length)return;l.append(el("h3",0,title+" ("+list.length+")"));list.forEach(a=>{const d=card(a,lock,true);
 if(!lock&&a.at)d.append(el("small","when",when(a.at)));
 l.append(d)})};
-group("Полученные достижения",own,false);group("Уникальные",uni,false);group("Неполученные достижения",rest,true)}
+if(!view){group("Полученные достижения",own,false);group("Уникальные",uni,false)}group("Неполученные достижения",rest,true)}
 let view=0;try{view=+localStorage.getItem("ach_view")||0}catch(e){}
 function when(at){const t=new Date(at.replace(" ","T")+"Z");return "Получено "+t.toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})+", "+t.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
 const byDate=(x,y)=>(y.at||"").localeCompare(x.at||"");
