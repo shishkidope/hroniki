@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><script src="auth.js?v=7"></script>
+<html lang="ru"><head><meta charset="utf-8"><script src="auth.js?v=8"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Хроники: достижения</title>
 <style>
@@ -133,7 +133,7 @@ i.onpointerdown=e=>{c.b.old=c.b.v;c.b.v=0;c.b.x=e.clientX;moved=false;i.setPoint
 i.onpointermove=e=>{if(c.b.x==null)return;const d=e.clientX-c.b.x;if(Math.abs(d)>4)moved=true;if(moved){c.b.ang+=d*1.5;c.b.v=Math.max(-40,Math.min(40,d*1.5));c.b.t=e.timeStamp;c.b.x=e.clientX}};
 i.onpointerup=i.onpointercancel=e=>{const b=c.b;b.x=null;if(!moved||e.timeStamp-b.t>100)b.v=0;else if(b.v*b.old>0)b.v=Math.max(-60,Math.min(60,b.v+b.old))};
 i.onclick=e=>{e.stopPropagation();if(!moved&&!i.closest("#zoom"))zoom(a,hide,col);moved=false};return i}
-function zoom(a,hide,col){const z=el("div"),i=badge(a,hide,col),b=el("button",0,"Закрыть");z.id="zoom";i.querySelector("canvas").width=i.querySelector("canvas").height=432;const close=()=>z.remove();b.onclick=close;z.onclick=e=>{if(e.target===z)close();e.stopPropagation()};onkeydown=e=>{if(e.key=="Escape")close()};z.append(i,b);document.body.append(z)}
+function zoom(a,hide,col){const z=el("div"),i=badge(a,hide,col),b=el("button",0,"Закрыть");z.id="zoom";i.querySelector("canvas").width=i.querySelector("canvas").height=432;const close=()=>z.remove();b.onclick=close;z.onclick=e=>{if(e.target===z)close();e.stopPropagation()};onkeydown=e=>{if(e.key=="Escape")close()};z.append(i,b);document.body.append(z);window.achEvent&&achEvent("zoom")}
 function card(a,lock,full){const d=el("div","a"+(lock?" lock":""));d.style.setProperty("--r",R[a[3]][1]);const t=el("div","t"),shut=a.shut,hide=shut&&a[5];
 t.append(el("b",0,hide?"Секретная ачивка":a[1]),el("small",0,R[a[3]][0]),el("small",0,shut?"Условие откроется, когда кто-то получит":a[2]));
 if(!shut)t.append(el("small",0,"Есть у "+a.pct+"% зрителей"));
@@ -174,7 +174,7 @@ const base=A.filter(a=>!a[8]),own=base.filter(a=>a[4]).sort(byDate),rest=base.fi
 const box=el("div","st"),bar=el("div","bar"),f=el("i");f.style.width=n+"%";bar.append(f);
 box.append(el("b",0,"Получено достижений: "+own.length+"/"+base.length+" ("+n+"%)"),bar);p.append(box);
 const sw=el("div","seg"),head=el("div","sthead");head.append(box.firstChild,sw);box.prepend(head);
-[["Списком",'<path d="M3 5h14M3 10h14M3 15h14"/>'],["Плиткой",'<path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/>']].forEach(([t,d],k)=>{const x=el("button");x.innerHTML='<svg viewBox="0 0 20 20">'+d+'</svg>';x.title=t;x.setAttribute("aria-label",t);x.setAttribute("aria-pressed",view==k);x.onclick=()=>{view=k;try{localStorage.setItem("ach_view",k)}catch(e){}mine()};sw.append(x)});
+[["Списком",'<path d="M3 5h14M3 10h14M3 15h14"/>'],["Плиткой",'<path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/>']].forEach(([t,d],k)=>{const x=el("button");x.innerHTML='<svg viewBox="0 0 20 20">'+d+'</svg>';x.title=t;x.setAttribute("aria-label",t);x.setAttribute("aria-pressed",view==k);x.onclick=()=>{if(k&&view!==k)window.achEvent&&achEvent("tiles");view=k;try{localStorage.setItem("ach_view",k)}catch(e){}mine()};sw.append(x)});
 if(view){const g=el("div","tiles"),info=el("div"),sorted=[...own,...uni].sort((x,y)=>y[8]-x[8]||y[3]-x[3]||byDate(x,y));let open=null;
 sorted.forEach(a=>{const t=el("button","tile");t.style.setProperty("--r",R[a[3]][1]);t.append(badge(a,false,R[a[3]][1]),el("b",0,a[1]),el("small",0,a[8]?"Уникальная":R[a[3]][0]));
 t.onclick=()=>{g.querySelectorAll(".tile").forEach(x=>x.setAttribute("aria-expanded",false));info.replaceChildren();if(open===a){open=null;return}open=a;t.setAttribute("aria-expanded",true);

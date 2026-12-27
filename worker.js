@@ -42,7 +42,12 @@ async function setup(db) {
     await db.batch([['archive', 'Археолог', 'Долистал архив игр до самой первой записи', '🏺'], ['years', 'Летописец', 'Заглянул в итоги всех годов', '📜']]
       .map(([k, n, d, i]) => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,1,0,0,?1,?4,'')").bind(k, n, d, i)));
   };
-  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) return add();
+  const add3 = async () => {
+    if (!(await db.prepare("INSERT OR IGNORE INTO seeds VALUES ('v3')").run()).meta.changes) return;
+    await db.batch([['zoom', 'Под лупой', 'Увеличил стилбокс или значок ачивки', '🔍'], ['tiles', 'Плиточник', 'Переключил достижения в режим плитки', '🧱']]
+      .map(([k, n, d, i]) => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,1,0,0,?1,?4,'')").bind(k, n, d, i)));
+  };
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) { await add(); return add3(); }
   const A = [
     ['mecenat', 'Меценат', 'Выкупил игру на ауке', 3, '', '💰'],
     ['platina', 'Платиновый зритель', 'Был на получении платины', 3, '', '🏆'],
@@ -56,6 +61,7 @@ async function setup(db) {
       [k + 'all', name, `Прошёл общий ${what} опрос на все лоты`, 3, k + 'all', icon]);
   await db.batch(A.map(a => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,?4,0,0,?5,?6,'')").bind(...a)));
   await add();
+  await add3();
 }
 
 // выдача: в ленту для OBS попадают только новые
@@ -93,7 +99,7 @@ async function ach(req, env, url, out) {
     if (!me) return out({ error: 'auth' }, 401);
     if (path === '/ach/event') {
       await db.prepare('INSERT OR REPLACE INTO users VALUES (?1,?2)').bind(me.id, me.login).run();
-      let key = ['login', 'playlist', 'spin', 'archive', 'years'].includes(b.type) ? b.type : null;
+      let key = ['login', 'playlist', 'spin', 'archive', 'years', 'zoom', 'tiles'].includes(b.type) ? b.type : null;
       if (b.type === 'opros' && ['g', 'v'].includes(b.k)) {
         if (b.n === 16 || b.n === 32) key = b.k + b.n;
         else if (b.n === 0 && b.y === 'all') key = b.k + 'all';
