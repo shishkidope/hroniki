@@ -1,0 +1,39 @@
+name: cleanup
+
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Удалить неиспользуемые обложки и фоны
+        run: |
+          git config user.name "cleanup-bot"
+          git config user.email "bot@users.noreply.github.com"
+          # если пока чистили, на сайте что-то сохранили, начинаем заново
+          for i in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            node scripts/cleanup.mjs
+            git add -A covers bg covers-map.json
+            git diff --cached --quiet && exit 0
+            git commit -m "Убраны неиспользуемые файлы"
+            git push && exit 0
+            sleep 5
+          done
+          exit 1
