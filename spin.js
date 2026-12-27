@@ -14,7 +14,7 @@ if(s&&s.el===el){cancelAnimationFrame(raf);e.stopImmediatePropagation();s.old=s.
 else{finish();s={el:el,id:e.pointerId,x0:e.clientX,y:e.clientY,total:0,old:0}}
 s.real=e.pointerId;s.down=true;s.x=e.clientX;s.v=0;s.moved=false;s.q=[[e.timeStamp,e.clientX]]},true);
 addEventListener("pointermove",function(e){if(!e.isTrusted||!s)return;
-if(!s.down){if(s.el.contains(e.target))e.stopImmediatePropagation();return}
+if(!s.down){e.stopImmediatePropagation();return}
 if(e.pointerId!==s.real)return;
 if(e.pointerType==="mouse"&&!(e.buttons&1)){release(e,false);return}var d=e.clientX-s.x;if(!s.moved&&Math.abs(d)<5)return;e.stopImmediatePropagation();
 s.moved=true;s.x=e.clientX;s.total+=d;s.q.push([e.timeStamp,e.clientX]);if(s.q.length>40)s.q.shift();send("pointermove")},true);

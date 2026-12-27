@@ -86,35 +86,14 @@ if (studio) {
   scan();
 
   // ---- вращение мышью/пальцем (как раньше: 0.8° на пиксель, потом доводка до ближайшего покоя) ----
-  let drag = null, raf = 0;
   feed.addEventListener("pointerdown", (e) => {
     const bx = e.target.closest && e.target.closest(".box");
     const cv = bx && bx.closest(".cv"), s = cv && cv.__s3;
-    if (!s || !s.ready) return; // обычная CSS-коробка крутится старым кодом
+    if (!s || !s.ready || !window.boxSpin) return; // обычная CSS-коробка крутится кодом страницы
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.stopPropagation();
     cancelAnimationFrame(s.anim);
-    let p;
-    try { p = prep(cv); } catch (err) { return; }
-    bx.setPointerCapture(e.pointerId);
-    drag = { cv, s, p, x: e.clientX, a: s.ang };
+    if (!s.p) { try { s.p = prep(cv); } catch (err) { return; } }
+    window.boxSpin(e, bx, REST, (ang) => { if (s.p) paint(cv, s.p, ang); }, () => { if (s.p) studio.release(s.p); s.p = null; s.ang = REST; });
   }, true);
-  feed.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const ang = drag.a + (e.clientX - drag.x) * 0.8;
-    drag.ang = ang;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (drag) paint(drag.cv, drag.p, drag.ang); });
-  }, true);
-  function end() {
-    if (!drag) return;
-    const { cv, s, p } = drag; drag = null;
-    const from = s.ang, to = REST + 360 * Math.round((from - REST) / 360), t0 = performance.now();
-    (function anim(now) {
-      const k = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - k, 3);
-      paint(cv, p, from + (to - from) * e);
-      if (k < 1) s.anim = requestAnimationFrame(anim);
-      else { s.ang = REST; studio.release(p); }
-    })(t0);
-  }
-  feed.addEventListener("pointerup", end, true);
-  feed.addEventListener("pointercancel", end, true);
 }
