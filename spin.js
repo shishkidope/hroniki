@@ -31,7 +31,7 @@ var w=cv.offsetWidth,h=cv.offsetHeight,k=Math.min(innerWidth*.6/w,innerHeight*.6
 var holder=document.createElement("div");holder.style.cssText="width:"+w+"px;height:"+h+"px;zoom:"+k;
 var c=cv.cloneNode(true);c.querySelectorAll("canvas").forEach(function(n){n.remove()});c.classList.remove("d3");c.querySelectorAll("img").forEach(function(i){i.loading="eager"});holder.append(c);
 var b=document.createElement("button");b.textContent="Закрыть";b.style.cssText="margin-top:28px;font:inherit;padding:8px 18px;border-radius:8px;border:1px solid #444;background:#12161f;color:#eef0f5;cursor:pointer";
-var close=function(){finish();z.remove();removeEventListener("keydown",key)},key=function(e){if(e.key==="Escape")close()};
+var close=function(){z.remove();removeEventListener("keydown",key)},key=function(e){if(e.key==="Escape")close()};
 window.achEvent&&achEvent("zoom");
 b.onclick=close;z.onclick=function(e){if(e.target===z)close();e.stopPropagation()};addEventListener("keydown",key);z.append(holder,b);feed.append(z)}
 })();
