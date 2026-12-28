@@ -90,9 +90,11 @@ h3{font-size:14px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .seg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nick{color:var(--muted);margin:2px 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px}
-.tile{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 4px;border:2px solid var(--r);border-radius:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--r) 18%,var(--card)),var(--card) 70%)}
-.tile .i{width:72px;height:72px}.tile b{font-size:13px;line-height:1.25}.tile small{color:var(--r);font-size:11px}
-.tile[aria-expanded=true]{box-shadow:0 0 0 3px var(--r)}
+.tile{display:flex;flex-direction:column;text-align:center;border:2px solid var(--r);border-radius:10px;overflow:hidden;background:var(--card)}
+.tile .i{width:72px;height:72px;margin:10px auto;cursor:zoom-in}.tile b{font-size:13px;line-height:1.25}.tile small{color:var(--r);font-size:11px}
+.tile .tn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;border-top:2px solid var(--r);border-radius:0;background:color-mix(in srgb,var(--r) 20%,var(--card));cursor:pointer}
+.tile .tn::after{content:"Подробнее";margin-top:auto;padding:3px 8px;border:1px solid var(--r);border-radius:6px;font-size:11px}
+.tile .tn:hover{filter:brightness(1.3)}.tn[aria-expanded=true]::after{content:"Скрыть"!important;background:var(--r);color:#000}
 .det{margin-top:10px;border:2px solid var(--r);border-radius:10px;padding:10px 12px}.det small{display:block;color:var(--muted)}
 #zoom{position:fixed;inset:0;z-index:999;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
 #zoom .i{width:min(60vw,280px);height:min(60vw,280px)}
@@ -176,8 +178,8 @@ box.append(el("b",0,"Получено достижений: "+own.length+"/"+bas
 const sw=el("div","seg"),head=el("div","sthead");head.append(box.firstChild,sw);box.prepend(head);
 [["Списком",'<path d="M3 5h14M3 10h14M3 15h14"/>'],["Плиткой",'<path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/>']].forEach(([t,d],k)=>{const x=el("button");x.innerHTML='<svg viewBox="0 0 20 20">'+d+'</svg>';x.title=t;x.setAttribute("aria-label",t);x.setAttribute("aria-pressed",view==k);x.onclick=()=>{if(k&&view!==k)window.achEvent&&achEvent("tiles");view=k;try{localStorage.setItem("ach_view",k)}catch(e){}mine()};sw.append(x)});
 if(view){const g=el("div","tiles"),info=el("div"),sorted=[...own,...uni].sort((x,y)=>y[8]-x[8]||y[3]-x[3]||byDate(x,y));let open=null;
-sorted.forEach(a=>{const t=el("button","tile");t.style.setProperty("--r",R[a[3]][1]);t.append(badge(a,false,R[a[3]][1]),el("b",0,a[1]),el("small",0,a[8]?"Уникальная":R[a[3]][0]));
-t.onclick=()=>{g.querySelectorAll(".tile").forEach(x=>x.setAttribute("aria-expanded",false));info.replaceChildren();if(open===a){open=null;return}open=a;t.setAttribute("aria-expanded",true);
+sorted.forEach(a=>{const t=el("div","tile"),n=el("button","tn");t.style.setProperty("--r",R[a[3]][1]);n.type="button";n.setAttribute("aria-expanded",false);n.append(el("b",0,a[1]),el("small",0,a[8]?"Уникальная":R[a[3]][0]));t.append(badge(a,false,R[a[3]][1]),n);
+n.onclick=()=>{g.querySelectorAll(".tn").forEach(x=>x.setAttribute("aria-expanded",false));info.replaceChildren();if(open===a){open=null;return}open=a;n.setAttribute("aria-expanded",true);
 const d=el("div","det");d.style.setProperty("--r",R[a[3]][1]);d.append(el("b",0,a[1]),el("small",0,a[2]),el("small",0,"Есть у "+a.pct+"% зрителей"));if(a.at)d.append(el("small",0,when(a.at)));info.append(d);d.scrollIntoView({block:"nearest",behavior:"smooth"})};g.append(t)});
 box.append(el("div","nick",me.login),g,info)}
 const group=(title,list,lock)=>{if(!list.length)return;l.append(el("h3",0,title+" ("+list.length+")"));list.forEach(a=>{const d=card(a,lock,true);
