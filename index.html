@@ -150,7 +150,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <div class="lb">Оценка<input type="hidden" id="e_r"><div id="st_num" aria-live="polite"></div><div id="st_word"></div><div id="stars" role="group" aria-label="Оценка"></div></div>
 <div class="lb">Эффекты<div id="e_fx"><label><input type="checkbox" value="plat"> Платина</label><label><input type="checkbox" value="love"> Любимое</label><label><input type="checkbox" value="fire"> Круто</label><label><input type="checkbox" value="stink"> Говно</label></div></div>
 <label id="e_plw">Плейлист YouTube<input id="e_pl"></label>
-<label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label>
+<label>Оценка агрегатора: ссылка или ID (пусто — автопоиск, «-» — скрыть)<input id="e_xid"></label><div id="e_sug" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"></div>
 <div class="lb">Обложка<div class="cvr"><input id="e_cv" placeholder="Вставь ссылку на картинку или выбери файл"><button type="button" class="chip" id="e_fb">Файл</button></div><input type="file" id="e_f" accept="image/*" hidden></div>
 <div class="lb">Фон карточки (видео, картинка, гифка)<div class="cvr"><input id="e_bg" placeholder="Прямая ссылка на файл или выбери файл"><button type="button" class="chip" id="e_bgb">Файл</button></div><input type="file" id="e_bgf" accept="image/*,video/*" hidden></div>
 <label>Видимость фона: <span id="e_bgv"></span><input type="range" id="e_bgo" min="5" max="70" step="5"></label>
@@ -267,7 +267,7 @@ function clean(h){return txt(h).trim()?h.trim():""}
 function openDlg(x){editing=x;var isNew=!x;
 el("e_t").value=isNew?"":x.t;el("e_ev").innerHTML=isNew?"":(x.ev||"");el("e_n").innerHTML=isNew?"":(x.n||"");el("e_ds").innerHTML="";(isNew?[today()]:x.ds).forEach(dRow);dlgCover=null;el("e_cv").value=(isNew||!x.i)?"":(x.i.indexOf("data:")==0?"(загруженный файл)":x.i);
 dlgBg=null;bgJob++;bgBusy(false);el("e_bg").value=(isNew||!x.bg)?"":(x.bg.indexOf("data:")==0?"(загруженный файл)":x.bg);el("e_bgo").value=(!isNew&&x.bgo)||35;bgOpacity();
-el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);
+el("e_r").value=isNew?"":(x.drop?"d":(x.r==null?"":String(x.r)));showR(el("e_r").value);el("e_pl").value=isNew?"":(x.pl||"");el("e_xid").value=isNew?"":(x.xid==null?"":x.xid);sugg(isNew?null:x);
 el("e_k").value=isNew?(tab=="home"?"games":tab):x.k;el("e_kw").style.display=isNew?"":"none";
 el("b_edit").style.display=isNew?"none":"";el("b_new").style.display=isNew?"":"none";if(!isNew)el("e_tgb").textContent=x.tg?"Отправить в Telegram ещё раз":"Отправить в Telegram";
 [].forEach.call(el("e_fx").querySelectorAll("input"),function(c){c.checked=!isNew&&!!x.fx&&x.fx.indexOf(c.value)>=0});
@@ -327,6 +327,7 @@ if(c.sec){r.setProperty("--sec",c.sec);r.setProperty("--secfg",lum(c.sec)>.5?"#1
 function loadSet(){var p=admin?fetch("https://api.github.com/repos/"+REPO+"/contents/settings.json?ref=main",{cache:"no-store",headers:{Authorization:"Bearer "+TOKEN,Accept:"application/vnd.github.raw+json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}):Promise.reject();
 p.catch(function(){return fetch("settings.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}).then(function(s){SET={site:s.site||{},widget:s.widget||{}};applySite(SET.site)}).catch(function(){})}
 loadSet();el("cfg").hidden=!admin;
+function sugg(x){var box=el("e_sug");box.textContent="";if(!x||x.xid!=null)return;var g=x.k=="games",e=(g?RT.steam:RT.kp)[x.t];if(!e||e.id||!e.c||!e.c.length)return;var T={movie:"фильм","tv-series":"сериал",cartoon:"мульт","animated-series":"мультсериал",anime:"аниме"};e.c.forEach(function(c){var b=document.createElement("button");b.type="button";b.style.cssText="font:inherit;font-size:13px;padding:4px 10px;border-radius:14px;border:1px solid #777;background:none;color:inherit;cursor:pointer";b.textContent=g?c[1]:c[1]+(c[2]?" ("+c[2]+")":"")+(T[c[3]]?", "+T[c[3]]:"")+(c[4]?" · "+c[4]:"");b.onclick=function(){el("e_xid").value=c[0];[].forEach.call(box.children,function(o){o.style.borderColor="#777"});b.style.borderColor="#47d57b"};box.appendChild(b)})}
 fetch("ratings.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){RT={steam:j.steam||{},kp:j.kp||{}};render(true)}).catch(function(){});
 function crow(box,g){box.innerHTML=CK.filter(function(k){return g=="site"||k[0]!="bg"}).map(function(k){return '<div class="crow"><span>'+k[1]+'</span><span><input type="color" data-g="'+g+'" data-k="'+k[0]+'" value="'+(SET[g][k[0]]||DEF[k[0]])+'"> <button type="button" class="chip" data-g="'+g+'" data-k="'+k[0]+'" title="По умолчанию">↺</button></span></div>'}).join("")}
 function pvSend(){var w=el("pv").contentWindow;if(w)w.postMessage({hrSettings:SET.widget},"*")}

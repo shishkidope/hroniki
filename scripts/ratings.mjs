@@ -77,21 +77,27 @@ export function pickKp(title, docs) {
   const yr = d => !y || !d.year || Math.abs(d.year - y) <= 1;
   return docs.find(d => ok(d) && yr(d)) || docs.find(d => ok(d)) || null;
 }
+export const kpVariants = docs => docs.filter(d => d.id && (d.name || d.alternativeName || d.enName)).slice(0, 5)
+  .map(d => [d.id, d.name || d.alternativeName || d.enName, d.year || 0, d.type || "", d.rating?.kp ? Math.round(d.rating.kp * 10) / 10 : null]);
 async function kp(it) {
-  let doc;
+  let doc, docs = [];
   if (typeof it.xid === "number") {
+    // выбрали вариант из подсказок: оценка уже сохранена, запрос не тратим
+    const hit = (R.kp[it.t]?.c || []).find(c => c[0] === it.xid);
+    if (hit && hit[4]) return { id: hit[0], r: hit[4], u: Date.now() };
     doc = await getJson("https://api.kinopoisk.dev/v1.4/movie/" + it.xid, { headers: { "X-API-KEY": KP } });
   } else {
-    doc = pickKp(it.t, ((await getJson("https://api.kinopoisk.dev/v1.4/movie/search?page=1&limit=8&query=" + encodeURIComponent(norm(it.t)), { headers: { "X-API-KEY": KP } })).docs) || []);
+    docs = ((await getJson("https://api.kinopoisk.dev/v1.4/movie/search?page=1&limit=8&query=" + encodeURIComponent(norm(it.t)), { headers: { "X-API-KEY": KP } })).docs) || [];
+    doc = pickKp(it.t, docs);
   }
-  if (!doc || !doc.id) return { id: null, u: Date.now() };
+  if (!doc || !doc.id) return { id: null, c: kpVariants(docs), u: Date.now() };
   const v = doc.rating && doc.rating.kp ? Math.round(doc.rating.kp * 10) / 10 : null;
   return { id: doc.id, r: v, u: Date.now() };
 }
 async function run(list, store, fn, limit, gap) {
   // сначала новые записи и те, где указали другой ID, потом всё остальное
   const fresh = it => !store[it.t] || (typeof it.xid === "number" && store[it.t].x !== it.xid) ? 0 : 1;
-  const todo = list.filter(it => it.xid !== "-" && due(store[it.t], it, fn === kp ? KP_MISS_RETRY : MISS_RETRY)).sort((a, b) => fresh(a) - fresh(b)).slice(0, limit);
+  const todo = list.filter(it => it.xid !== "-" && (due(store[it.t], it, fn === kp ? KP_MISS_RETRY : MISS_RETRY) || (fn === kp && !store[it.t].id && !store[it.t].c))).sort((a, b) => fresh(a) - fresh(b)).slice(0, limit);
   console.log(fn.name, "к обработке:", todo.length);
   let ok = 0, miss = 0;
   for (const it of todo) {
@@ -105,7 +111,7 @@ async function run(list, store, fn, limit, gap) {
   console.log(fn.name, "найдено:", ok, "не найдено:", miss);
 }
 if (process.argv[1] && process.argv[1].endsWith("ratings.mjs")) {
-  console.log("ratings.mjs v8");
+  console.log("ratings.mjs v9");
   await run(data.games || [], R.steam, steam, STEAM_LIMIT, 1200);
   await reviews(Object.values(R.steam));
   save();
