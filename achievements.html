@@ -230,7 +230,9 @@ const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-2,3,4);sc.a
 const cam=new THREE.PerspectiveCamera(24,1,.1,50);cam.position.z=5.6;
 const sh=new THREE.Shape(),h=.93,r=.36;
 sh.moveTo(-h+r,-h);sh.lineTo(h-r,-h);sh.absarc(h-r,-h+r,r,-Math.PI/2,0);sh.lineTo(h,h-r);sh.absarc(h-r,h-r,r,0,Math.PI/2);sh.lineTo(-h+r,h);sh.absarc(-h+r,h-r,r,Math.PI/2,Math.PI);sh.lineTo(-h,-h+r);sh.absarc(-h+r,-h+r,r,Math.PI,1.5*Math.PI);
-const geo=new THREE.ExtrudeGeometry(sh,{depth:.2,bevelThickness:.07,bevelSize:.07,bevelSegments:5,curveSegments:12});geo.translate(0,0,-.1);
+// убираем точку-дубль в конце контура, иначе фаска даёт «хвостик» слева снизу
+const pts=sh.getPoints(12);if(pts[0].distanceTo(pts[pts.length-1])<1e-6)pts.pop();
+const geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:.2,bevelThickness:.07,bevelSize:.07,bevelSegments:5,curveSegments:12});geo.translate(0,0,-.1);
 const pos=geo.attributes.position,uv=geo.attributes.uv,g0=geo.groups[0];
 for(let i=g0.start;i<g0.start+g0.count;i++){let u=(pos.getX(i)+h)/(2*h);if(pos.getZ(i)<0)u=1-u;uv.setXY(i,u,(pos.getY(i)+h)/(2*h))}
 const cap=new THREE.MeshPhysicalMaterial({roughness:.5,clearcoat:.6,clearcoatRoughness:.2,envMapIntensity:.45,emissive:0xffffff,emissiveIntensity:.4});
