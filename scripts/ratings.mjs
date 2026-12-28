@@ -18,7 +18,8 @@ async function getJson(url, opts = {}) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const norm = s => String(s).toLowerCase().replace(/\(.*?\)/g, " ").split(" + ")[0]
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-export const due = (e, it, miss = MISS_RETRY) => !e || (typeof it.xid === "number" ? e.x !== it.xid : !!e.x) || (e.id ? Date.now() - e.u > STALE : Date.now() - e.u > miss);
+// Кинопоиск: проверили один раз и не нашли (есть варианты или нет), больше не ищем
+export const due = (e, it, miss = MISS_RETRY) => !e || (typeof it.xid === "number" ? e.x !== it.xid : !!e.x) || (e.id ? Date.now() - e.u > STALE : !(miss === KP_MISS_RETRY && e.c) && Date.now() - e.u > miss);
 const save = () => fs.writeFileSync("ratings.json", JSON.stringify(R));
 
 const STOP = new Set(["the", "a", "an", "of", "and", "to"]);
@@ -111,7 +112,7 @@ async function run(list, store, fn, limit, gap) {
   console.log(fn.name, "найдено:", ok, "не найдено:", miss);
 }
 if (process.argv[1] && process.argv[1].endsWith("ratings.mjs")) {
-  console.log("ratings.mjs v9");
+  console.log("ratings.mjs v11");
   await run(data.games || [], R.steam, steam, STEAM_LIMIT, 1200);
   await reviews(Object.values(R.steam));
   save();
