@@ -1,9 +1,9 @@
 // Ищет оценки: Steam для игр, Кинопоиск для фильмов и аниме. Пишет ratings.json.
 import fs from "node:fs";
 const KP = process.env.KP_TOKEN || "";
-const KP_LIMIT = +(process.env.KP_LIMIT || 190);   // запросов к Кинопоиску за один запуск
+const KP_LIMIT = +(process.env.KP_LIMIT || 100);   // запросов к Кинопоиску за один запуск
 const STEAM_LIMIT = +(process.env.STEAM_LIMIT || 700);
-const STALE = 45 * 864e5, MISS_RETRY = 3 * 864e5;
+const STALE = 45 * 864e5, MISS_RETRY = 3 * 864e5, KP_MISS_RETRY = 30 * 864e5;
 const data = JSON.parse(fs.readFileSync("data.json", "utf8"));
 let R = {}; try { R = JSON.parse(fs.readFileSync("ratings.json", "utf8")); } catch {}
 R.steam ||= {}; R.kp ||= {};
@@ -18,7 +18,7 @@ async function getJson(url, opts = {}) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 export const norm = s => String(s).toLowerCase().replace(/\(.*?\)/g, " ").split(" + ")[0]
   .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const due = (e, it) => !e || (typeof it.xid === "number" ? e.x !== it.xid : !!e.x) || (e.id ? Date.now() - e.u > STALE : Date.now() - e.u > MISS_RETRY);
+export const due = (e, it, miss = MISS_RETRY) => !e || (typeof it.xid === "number" ? e.x !== it.xid : !!e.x) || (e.id ? Date.now() - e.u > STALE : Date.now() - e.u > miss);
 const save = () => fs.writeFileSync("ratings.json", JSON.stringify(R));
 
 const STOP = new Set(["the", "a", "an", "of", "and", "to"]);
@@ -89,7 +89,9 @@ async function kp(it) {
   return { id: doc.id, r: v, u: Date.now() };
 }
 async function run(list, store, fn, limit, gap) {
-  const todo = list.filter(it => it.xid !== "-" && due(store[it.t], it)).slice(0, limit);
+  // сначала новые записи и те, где указали другой ID, потом всё остальное
+  const fresh = it => !store[it.t] || (typeof it.xid === "number" && store[it.t].x !== it.xid) ? 0 : 1;
+  const todo = list.filter(it => it.xid !== "-" && due(store[it.t], it, fn === kp ? KP_MISS_RETRY : MISS_RETRY)).sort((a, b) => fresh(a) - fresh(b)).slice(0, limit);
   console.log(fn.name, "к обработке:", todo.length);
   let ok = 0, miss = 0;
   for (const it of todo) {
@@ -103,7 +105,7 @@ async function run(list, store, fn, limit, gap) {
   console.log(fn.name, "найдено:", ok, "не найдено:", miss);
 }
 if (process.argv[1] && process.argv[1].endsWith("ratings.mjs")) {
-  console.log("ratings.mjs v7");
+  console.log("ratings.mjs v8");
   await run(data.games || [], R.steam, steam, STEAM_LIMIT, 1200);
   await reviews(Object.values(R.steam));
   save();
