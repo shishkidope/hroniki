@@ -49,20 +49,27 @@ async function steam(it) {
     if (!b) return { id: null, c: items.slice(0, 3).map(i => [i.id, i.name]), u: Date.now() };
     id = b.id;
   }
-  const v = await reviews(id);
-  return { id, pct: v.pct, n: v.n, d: v.d, u: Date.now() };
+  const old = R.steam[it.t];
+  return { ...(old && old.id === id ? { pct: old.pct, n: old.n, d: old.d } : { pct: null, n: 0, d: "" }), id, u: Date.now() };
 }
-async function reviews(id) {
-  try {
-    const s = (await getJson(`https://store.steampowered.com/appreviews/${id}?json=1&language=all&purchase_type=all&num_per_page=0`)).query_summary || {};
-    const n = (s.total_positive || 0) + (s.total_negative || 0);
-    return { pct: n ? Math.round(100 * s.total_positive / n) : null, n, d: s.review_score_desc || "" };
-  } catch (e) {
-    if (!/не JSON/.test(e.message)) throw e;
-    const j = await getJson("https://steamspy.com/api.php?request=appdetails&appid=" + id);   // запасной источник
-    const n = (j.positive || 0) + (j.negative || 0);
-    return { pct: n ? Math.round(100 * j.positive / n) : null, n, d: "" };
+// Отзывы всех игр разом: официальный GetItems, без ключа, до 100 игр за запрос. Обновляются при каждом запуске.
+export async function reviews(entries, get = getJson, gap = 1500) {
+  const list = entries.filter(e => e.id);
+  let got = 0;
+  for (let i = 0; i < list.length; i += 100) {
+    const part = list.slice(i, i + 100);
+    const q = { ids: part.map(e => ({ appid: e.id })), context: { language: "english", country_code: "US" }, data_request: { include_reviews: true } };
+    let items;
+    try { items = (await get("https://api.steampowered.com/IStoreBrowseService/GetItems/v1?input_json=" + encodeURIComponent(JSON.stringify(q)))).response?.store_items || []; }
+    catch (e) { console.log("отзывы Steam: остановка:", e.message); break; }
+    for (const x of items) {
+      const s = x.reviews?.summary_filtered;
+      if (!s || !s.review_count) continue; // нет отзывов в ответе: оставляем что было
+      for (const e of part) if (e.id === (x.appid || x.id)) { e.pct = s.percent_positive ?? null; e.n = s.review_count; e.d = s.review_score_label || ""; got++; }
+    }
+    if (i + 100 < list.length) await sleep(gap);
   }
+  console.log("отзывы Steam получены:", got, "из", list.length);
 }
 export function pickKp(title, docs) {
   const y = +((String(title).match(/\((?:[^)]*?)(\d{4})/) || [])[1] || 0), t = norm(title);
@@ -96,8 +103,9 @@ async function run(list, store, fn, limit, gap) {
   console.log(fn.name, "найдено:", ok, "не найдено:", miss);
 }
 if (process.argv[1] && process.argv[1].endsWith("ratings.mjs")) {
-  console.log("ratings.mjs v6");
+  console.log("ratings.mjs v7");
   await run(data.games || [], R.steam, steam, STEAM_LIMIT, 1200);
+  await reviews(Object.values(R.steam));
   save();
   const lines = [];
   for (const [t, e] of Object.entries(R.steam)) if (!e.id && e.c && e.c.length) lines.push("- **" + t + "** → " + e.c.map(([id, n]) => `[${n}](https://store.steampowered.com/app/${id}/)`).join(" · "));
