@@ -50,7 +50,7 @@ async function setup(db) {
   };
   const add4 = async () => {
     if (!(await db.prepare("INSERT OR IGNORE INTO seeds VALUES ('v4')").run()).meta.changes) return;
-    await db.prepare("INSERT OR IGNORE INTO ach VALUES ('chat','Поисковик','Спросил у Хроник в чате командой !хроники',1,1,0,'chat','🔎','')").run();
+    await db.prepare("INSERT OR IGNORE INTO ach VALUES ('chat','Поисковик','Спросил у Хроник в чате командой !хроники',1,1,0,'chat','🧐','')").run();
   };
   if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) { await add(); await add3(); return add4(); }
   const A = [
@@ -154,6 +154,7 @@ async function ach(req, env, url, out) {
     const h = grants.filter(g => g.ach === a.id);
     const my = me && h.find(g => g.uid === me.id);
     const o = { ...a, mine: !!my, at: my ? my.at : null, pct: total ? Math.round(h.filter(g => g.seen).length * 100 / total) : 0 };
+    o.names = h.map(g => g.login); // кто получил: видно всем
     if (owner) o.holders = h.map(g => ({ uid: g.uid, login: g.login }));
     else if (!h.length) { o.descr = null; if (a.secret) { o.name = null; o.icon = '🔒'; o.img = ''; } }
     return o;

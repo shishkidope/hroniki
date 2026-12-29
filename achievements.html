@@ -95,7 +95,7 @@ h3{font-size:14px;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .tile .tn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:0;border-top:2px solid var(--r);border-radius:0;background:color-mix(in srgb,var(--r) 20%,var(--card));cursor:pointer}
 .tile .tn::after{content:"Подробнее";margin-top:auto;padding:3px 8px;border:1px solid var(--r);border-radius:6px;font-size:11px}
 .tile .tn:hover{filter:brightness(1.3)}.tn[aria-expanded=true]::after{content:"Скрыть"!important;background:var(--r);color:#000}
-.det{margin-top:10px;border:2px solid var(--r);border-radius:10px;padding:10px 12px}.det small{display:block;color:var(--muted)}
+.who div{color:var(--muted);font-size:13px;overflow-wrap:anywhere;max-height:120px;overflow-y:auto}.det{grid-column:1/-1;border:2px solid var(--r);border-radius:10px;padding:10px 12px}.det small{display:block;color:var(--muted)}
 #zoom{position:fixed;inset:0;z-index:999;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
 #zoom .i{width:min(60vw,280px);height:min(60vw,280px)}
 </style><style>html{overflow-y:scroll;scrollbar-gutter:stable}</style><style>:root{--on-accent:#12101c}h1{letter-spacing:.5px}</style><style>html.obs,html.obs body{overflow:hidden;scrollbar-gutter:auto}</style></head><body><main>
@@ -143,6 +143,7 @@ const i=badge(a,hide,R[a[3]][1]);d.append(i,t);return d}
 
 
 
+function whoHas(a){if(!a.names||!a.names.length)return null;const d=el("details","who"),s=el("summary",0,"Кто получил ("+a.names.length+")");d.append(s,el("div",0,a.names.join(", ")));return d}
 function icon(a,lock){const b=el("button","ic"+(lock?" lock":""));b.style.setProperty("--r",R[a[3]][1]);const hide=a[5]&&a.shut;
 b.append(card(a,false).querySelector(".i"));b.setAttribute("aria-label",hide?"Секретная ачивка":a[1]);
 b.onclick=()=>$("#info").replaceChildren(card(a,lock,true));return b}
@@ -159,7 +160,7 @@ function show(a,names){ding(a[3]);const p=$("#pop");p.replaceChildren(card(a));c
 const API="https://hroniki-opros.ilyav97.workers.dev",CID="jzr9sz8wky4a5p92owgcswdnsiujyg",BACK="https://shishkidope.github.io/hroniki/";
 let A=[],me=null,logged=false,all=false,token=null,last=null,edit=null,pic="";
 const msg=t=>$("#msg").textContent=t||"";
-const toArr=o=>Object.assign([o.icon,o.name||"Секретная ачивка",o.descr||"",o.rarity,+o.mine,o.secret,o.img,o.holders||[],o.uniq],{id:o.id,at:o.at,pct:o.pct,shut:o.holders?!o.holders.length:o.descr==null});
+const toArr=o=>Object.assign([o.icon,o.name||"Секретная ачивка",o.descr||"",o.rarity,+o.mine,o.secret,o.img,o.holders||[],o.uniq],{id:o.id,at:o.at,pct:o.pct,names:o.names||[],shut:o.holders?!o.holders.length:o.descr==null});
 async function api(path,body){const h={};if(token)h.Authorization="Bearer "+token;if(body)h["Content-Type"]="application/json";
 const r=await fetch(API+path,{method:body?"POST":"GET",headers:h,body:body&&JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
 const helix=async path=>{const r=await fetch("https://api.twitch.tv/helix/"+path,{headers:{Authorization:"Bearer "+token,"Client-Id":CID}});if(!r.ok)throw Error(r.status);return r.json()};
@@ -170,21 +171,22 @@ async function load(){const d=await api("/ach");me=d.me;logged=!!me;const s=$("#
 $("#sub").hidden=!d.owner;
 s.replaceChildren(...A.map((a,k)=>new Option(a[0]+" "+a[1]+" · "+R[a[3]][0],k)));if(A[+keep])s.value=keep;mine()}
 async function act(path,body){msg();try{const r=await api(path,body);await load();return r}catch(e){msg("Не получилось ("+e.message+"). Выйди и войди снова.")}}
-function mine(){who();const l=$("#list"),p=$("#prof");l.replaceChildren();p.replaceChildren();
-if(!logged){l.append(el("h2",0,"Все ачивки"));A.filter(a=>!a[8]).forEach(a=>l.append(card(a,false,true)));return}
+let place=null;addEventListener("resize",()=>place&&place());
+function mine(){place=null;who();const l=$("#list"),p=$("#prof");l.replaceChildren();p.replaceChildren();
+if(!logged){l.append(el("h2",0,"Все ачивки"));A.filter(a=>!a[8]).forEach(a=>{const d=card(a,false,true),w=whoHas(a);if(w)d.querySelector(".t").append(w);l.append(d)});return}
 const base=A.filter(a=>!a[8]),own=base.filter(a=>a[4]).sort(byDate),rest=base.filter(a=>!a[4]),uni=A.filter(a=>a[8]&&a[4]).sort(byDate),n=Math.round(own.length*100/(base.length||1));
 const box=el("div","st"),bar=el("div","bar"),f=el("i");f.style.width=n+"%";bar.append(f);
 box.append(el("b",0,"Получено достижений: "+own.length+"/"+base.length+" ("+n+"%)"),bar);p.append(box);
 const sw=el("div","seg"),head=el("div","sthead");head.append(box.firstChild,sw);box.prepend(head);
 [["Списком",'<path d="M3 5h14M3 10h14M3 15h14"/>'],["Плиткой",'<path d="M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z"/>']].forEach(([t,d],k)=>{const x=el("button");x.innerHTML='<svg viewBox="0 0 20 20">'+d+'</svg>';x.title=t;x.setAttribute("aria-label",t);x.setAttribute("aria-pressed",view==k);x.onclick=()=>{if(k&&view!==k)window.achEvent&&achEvent("tiles");view=k;try{localStorage.setItem("ach_view",k)}catch(e){}mine()};sw.append(x)});
-if(view){const g=el("div","tiles"),info=el("div"),sorted=[...own,...uni].sort((x,y)=>y[8]-x[8]||y[3]-x[3]||byDate(x,y));let open=null;
+if(view){const g=el("div","tiles"),sorted=[...own,...uni].sort((x,y)=>y[8]-x[8]||y[3]-x[3]||byDate(x,y));let open=null,info=null;
 sorted.forEach(a=>{const t=el("div","tile"),n=el("button","tn");t.style.setProperty("--r",R[a[3]][1]);n.type="button";n.setAttribute("aria-expanded",false);n.append(el("b",0,a[1]),el("small",0,a[8]?"Уникальная":R[a[3]][0]));t.append(badge(a,false,R[a[3]][1]),n);
-n.onclick=()=>{g.querySelectorAll(".tn").forEach(x=>x.setAttribute("aria-expanded",false));info.replaceChildren();if(open===a){open=null;return}open=a;n.setAttribute("aria-expanded",true);
-const d=el("div","det");d.style.setProperty("--r",R[a[3]][1]);d.append(el("b",0,a[1]),el("small",0,a[2]),el("small",0,"Есть у "+a.pct+"% зрителей"));if(a.at)d.append(el("small",0,when(a.at)));info.append(d);d.scrollIntoView({block:"nearest",behavior:"smooth"})};g.append(t)});
-box.append(el("div","nick",me.login),g,info)}
+n.onclick=()=>{g.querySelectorAll(".tn").forEach(x=>x.setAttribute("aria-expanded",false));if(info){info.remove();info=null;place=null}if(open===a){open=null;return}open=a;n.setAttribute("aria-expanded",true);
+const d=el("div","det");d.style.setProperty("--r",R[a[3]][1]);d.append(el("b",0,a[1]),el("small",0,a[2]),el("small",0,"Есть у "+a.pct+"% зрителей"));if(a.at)d.append(el("small",0,when(a.at)));const w=whoHas(a);if(w)d.append(w);info=d;place=()=>{d.remove();const all=[...g.querySelectorAll(".tile")];all.filter(x=>x.offsetTop===t.offsetTop).pop().after(d)};place();d.scrollIntoView({block:"nearest",behavior:"smooth"})};g.append(t)});
+box.append(el("div","nick",me.login),g)}
 const group=(title,list,lock)=>{if(!list.length)return;l.append(el("h3",0,title+" ("+list.length+")"));list.forEach(a=>{const d=card(a,lock,true);
 if(!lock&&a.at)d.append(el("small","when",when(a.at)));
-l.append(d)})};
+const w=whoHas(a);if(w)d.querySelector(".t").append(w);l.append(d)})};
 if(!view){group("Полученные достижения",own,false);group("Уникальные",uni,false)}group("Неполученные достижения",rest,true)}
 let view=0;try{view=+localStorage.getItem("ach_view")||0}catch(e){}
 function when(at){const t=new Date(at.replace(" ","T")+"Z");return "Получено "+t.toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})+", "+t.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
