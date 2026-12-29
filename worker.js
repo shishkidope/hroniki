@@ -48,7 +48,11 @@ async function setup(db) {
     await db.batch([['zoom', 'Под лупой', 'Увеличил стилбокс или значок ачивки', '🔍'], ['tiles', 'Плиточник', 'Переключил достижения в режим плитки', '🧱']]
       .map(([k, n, d, i]) => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,1,0,0,?1,?4,'')").bind(k, n, d, i)));
   };
-  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) { await add(); return add3(); }
+  const add4 = async () => {
+    if (!(await db.prepare("INSERT OR IGNORE INTO seeds VALUES ('v4')").run()).meta.changes) return;
+    await db.prepare("INSERT OR IGNORE INTO ach VALUES ('chat','Поисковик','Спросил у Хроник в чате командой !хроники',1,1,0,'chat','🔎','')").run();
+  };
+  if ((await db.prepare('SELECT COUNT(*) AS n FROM ach').first()).n) { await add(); await add3(); return add4(); }
   const A = [
     ['mecenat', 'Меценат', 'Выкупил игру на ауке', 3, '', '💰'],
     ['platina', 'Платиновый зритель', 'Был на получении платины', 3, '', '🏆'],
@@ -63,6 +67,7 @@ async function setup(db) {
   await db.batch(A.map(a => db.prepare("INSERT OR IGNORE INTO ach VALUES (?1,?2,?3,?4,0,0,?5,?6,'')").bind(...a)));
   await add();
   await add3();
+  await add4();
 }
 
 // выдача: в ленту для OBS попадают только новые
@@ -286,6 +291,11 @@ async function reply(env, ev) {
   }
   const token = await appToken(env);
   await tw('https://api.twitch.tv/helix/chat/messages', { method: 'POST', headers: helix(env, token), body: JSON.stringify({ broadcaster_id: ev.broadcaster_user_id, sender_id: ev.broadcaster_user_id, message: text.slice(0, 500), reply_parent_message_id: ev.message_id }) });
+  if (query) { // ачивка за команду с названием
+    await setup(env.DB);
+    const { results } = await env.DB.prepare("SELECT id FROM ach WHERE auto = 'chat'").all();
+    for (const a of results) await grant(env.DB, a.id, { id: who, login: ev.chatter_user_login }, crypto.randomUUID());
+  }
 }
 
 async function chat(req, env, ctx, url) {
