@@ -128,6 +128,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <input id="q" type="search" name="hr-search" placeholder="Поиск" aria-label="Поиск" autocomplete="off" autocorrect="off" spellcheck="false">
 <select id="sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option><option value="hi">Оценка: высокая</option><option value="lo">Оценка: низкая</option></select>
 <select id="year" aria-label="Год"></select>
+<button class="chip" id="x_csv" title="Выгрузить список таблицей">⤓ Таблица</button><button class="chip" id="x_txt" title="Выгрузить список текстом">⤓ Текст</button>
 <button class="chip pri" id="add" hidden>+ Добавить</button><button class="chip" id="cfg" hidden>⚙ Настройки</button>
 </div>
 <div id="feed"></div>
@@ -211,15 +212,31 @@ el("sort").style.display=el("year").style.display=(tab=="home")?"none":"";
 if(home){
 var h="";[["games","Игры",2],["movies","Фильмы | Сериалы | Мульты",1],["anime","Аниме",1]].forEach(function(s){
 h+='<div class="sec" data-go="'+s[0]+'" role="link">'+s[1]+'</div>'+ord(DATA[s[0]]).slice(0,s[2]).map(card).join("")});
+EXP={y:"",g:["games","movies","anime"].map(function(k){return [k,ord(DATA[k])]})};
 f.innerHTML=h;f.querySelectorAll("[data-go]").forEach(function(a){a.onclick=function(){location.hash=a.dataset.go}});return}
+var home0=tab=="home";
 var src=tab=="home"?[].concat(DATA.games,DATA.movies,DATA.anime):DATA[tab];
-var ys=[];src.forEach(function(x){var y=x.l.slice(0,4);if(y&&ys.indexOf(y)<0)ys.push(y)});ys.sort().reverse();
+var ys=[];src.forEach(function(x){x.ds.forEach(function(d){var y=d.slice(0,4);if(ys.indexOf(y)<0)ys.push(y)})});ys.sort().reverse();
 var ysel=el("year"),cur=ysel.value;ysel.innerHTML='<option value="">Все годы</option>'+ys.map(function(y){return '<option>'+y+'</option>'}).join("");ysel.value=ys.indexOf(cur)<0?"":cur;
-var list=src.filter(function(x){return(!q||(x.t+" "+txt(x.ev)+" "+txt(x.n)).toLowerCase().indexOf(q)>=0)&&(!ysel.value||x.l.slice(0,4)==ysel.value)});
-var s=el("sort").value,rv=function(x){return x.drop?0:(x.r==null?-1:x.r)};
-list.sort(function(a,b){return s=="new"?cmp(a,b):s=="old"?-cmp(a,b):s=="hi"?rv(b)-rv(a):rv(a)-rv(b)});
-var h2="",last="",ly="";list.forEach(function(x){if(s=="new"||s=="old"){var yy=x.l.slice(0,4);if(yy!=ly){h2+='<div class="yr">'+(yy||"Без даты")+'</div>';ly=yy;last=""}var m=x.l.length>=7?MN[+x.l.slice(5,7)-1]:"";if(m&&m!=last){h2+='<div class="mon">'+m+'</div>';last=m}}h2+=card(x)});
+var yv=home0?"":ysel.value,dk=function(x){return yv?x.ds.filter(function(d){return d.slice(0,4)==yv})[0]:x.l},byd=function(a,b){var p=dk(a),r=dk(b);return p<r?1:p>r?-1:b.ts-a.ts};
+var list=src.filter(function(x){return(!q||(x.t+" "+txt(x.ev)+" "+txt(x.n)).toLowerCase().indexOf(q)>=0)&&(!yv||x.ds.some(function(d){return d.slice(0,4)==yv}))});
+var s=home0?"new":el("sort").value,rv=function(x){return x.drop?0:(x.r==null?-1:x.r)};
+list.sort(function(a,b){return s=="new"?byd(a,b):s=="old"?-byd(a,b):s=="hi"?rv(b)-rv(a):rv(a)-rv(b)});
+var h2="",last="",ly="";list.forEach(function(x){if(s=="new"||s=="old"){var yy=dk(x).slice(0,4);if(yy!=ly){h2+='<div class="yr">'+(yy||"Без даты")+'</div>';ly=yy;last=""}var m=dk(x).length>=7?MN[+dk(x).slice(5,7)-1]:"";if(m&&m!=last){h2+='<div class="mon">'+m+'</div>';last=m}}h2+=card(x)});
+EXP={y:yv,g:home0?["games","movies","anime"].map(function(k){return [k,list.filter(function(x){return x.k==k})]}):[[tab,list]]};
 f.innerHTML=list.length?h2:'<div class="empty">Ничего не найдено</div>'}
+var EXP={y:"",g:[]};
+function exportList(type){
+var g=EXP.g.filter(function(s){return s[1].length});if(!g.length)return;
+var nm=function(k){return TABS.filter(function(t){return t[0]==k})[0][1]},rt=function(x){return x.drop?"дроп":x.r==null?"":x.r+" из 10"};
+var mk=function(x){var m={plat:"🏆",fire:"🔥",love:"❤️",stink:"💩"},i=Object.keys(m).filter(function(k){return(x.fx||[]).indexOf(k)>=0}).map(function(k){return m[k]}).join("");return(i?i+" ":"")+x.t};
+var head=["Хроники",g.length==1?nm(g[0][0]):"Всё",EXP.y].filter(Boolean),out;
+if(type=="csv"){var c=function(v){v=String(v);if(/^[=+\-@]/.test(v))v=" "+v;return '"'+v.replace(/"/g,'""')+'"'},many=g.length>1,rows=[(many?["Раздел"]:[]).concat("Название","Оценка")];
+g.forEach(function(s){s[1].forEach(function(x){rows.push((many?[nm(s[0])]:[]).concat(mk(x),rt(x)))})});
+out="\ufeff"+rows.map(function(r){return r.map(c).join(";")}).join("\r\n")}
+else{out=head.join(" · ")+"\r\n"+g.map(function(s){return "\r\n"+(g.length>1?nm(s[0]).toUpperCase()+"\r\n":"")+s[1].map(function(x,i){return (i+1)+". "+mk(x)+" - "+(rt(x)||"без оценки")}).join("\r\n")}).join("\r\n")}
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out],{type:(type=="csv"?"text/csv":"text/plain")+";charset=utf-8"}));a.download=head.join(" - ").replace(/[\\\/:*?"<>|]+/g,",")+"."+type;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)}
+el("x_csv").onclick=function(){exportList("csv")};el("x_txt").onclick=function(){exportList("txt")};
 function route(){var h=location.hash.slice(1);tab=TABS.some(function(t){return t[0]==h})?h:"home";render()}
 var dbt;["q","sort","year"].forEach(function(i){el(i).oninput=function(){clearTimeout(dbt);dbt=setTimeout(render,i=="q"?200:0)}});
 window.onhashchange=route;
